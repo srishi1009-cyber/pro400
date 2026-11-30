@@ -1,0 +1,79 @@
+/* =====================================================
+   ATTRACTIVE PLAYER CONTROLS & BUTTONS
+   ===================================================== */
+
+.ctl {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+/* Secondary control buttons (Prev, Next, Repeat, Shuffle) */
+.ctl .btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 17px;
+  color: var(--text);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ctl .btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 6px 20px rgba(var(--rgb), 0.35);
+}
+
+.ctl .btn:active {
+  transform: scale(0.92);
+}
+
+/* Active / Toggled state for repeat & shuffle buttons */
+.ctl .btn.on {
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--accent), #6756e8);
+  border-color: transparent;
+  box-shadow: 0 0 18px rgba(var(--rgb), 0.55);
+}
+
+/* Main Play / Pause Button (Dynamic Glowing Orb) */
+.ctl .play,
+#play,
+#studioPlay {
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, var(--accent), #6756e8);
+  color: #ffffff;
+  font-size: 22px;
+  box-shadow: 0 8px 25px rgba(var(--rgb), 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.4);
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ctl .play:hover,
+#play:hover,
+#studioPlay:hover {
+  transform: translateY(-3px) scale(1.08);
+  box-shadow: 0 12px 35px rgba(var(--rgb), 0.7), inset 0 2px 6px rgba(255, 255, 255, 0.6);
+}
+
+.ctl .play:active,
+#play:active,
+#studioPlay:active {
+  transform: scale(0.92);
+}
