@@ -3,7 +3,7 @@
 
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070b16">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -42,21 +42,12 @@
   -webkit-tap-highlight-color:transparent;
 }
 
-html {
-  touch-action:pan-x pan-y;
-  -webkit-text-size-adjust:100%;
-  text-size-adjust:100%;
-  overflow-x:hidden;
-}
-input[type=range] { touch-action:pan-y; }
-
 body {
   margin:0;
   background:var(--bg);
   color:var(--text);
   font:15px system-ui,-apple-system,"Noto Sans Tamil",sans-serif;
   padding:0 14px 205px;
-  overflow-x:hidden;
   transition:background .25s,color .25s;
 }
 
@@ -93,23 +84,15 @@ h1 {
 .brand-music { color:var(--accent); text-shadow:0 0 15px rgba(var(--rgb),.5); }
 
 button,select,input,textarea { font:inherit; color:var(--text); }
-button { -webkit-user-select:none; user-select:none; }
-
-@media (max-width:600px) {
-  input, select, textarea { font-size:16px; }
-}
 
 .btn {
-  position:relative;
-  overflow:hidden;
   border:1px solid var(--line);
   background:var(--card);
   border-radius:999px;
   padding:9px 15px;
   cursor:pointer;
-  transition:transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
 }
-.btn:active { transform:scale(.95); box-shadow:0 0 18px rgba(var(--rgb),.55); border-color:rgba(var(--rgb),.7); }
 
 .btn.pri {
   background:var(--accent);
@@ -119,10 +102,9 @@ button { -webkit-user-select:none; user-select:none; }
 }
 
 .ic { width:40px; height:40px; padding:0; font-size:18px; flex:none; }
+.btn:active { transform:scale(.95); }
 
 .import-btn {
-  position:relative;
-  overflow:hidden;
   background:linear-gradient(135deg,var(--accent),#6756e8);
   color:white;
   border:0;
@@ -134,9 +116,8 @@ button { -webkit-user-select:none; user-select:none; }
   box-shadow:0 5px 16px rgba(var(--rgb),.3);
   cursor:pointer;
   min-width:88px;
-  transition:transform 0.15s ease, opacity 0.2s ease, box-shadow .2s ease;
+  transition:transform 0.15s ease, opacity 0.2s ease;
 }
-.import-btn:active { transform:scale(.95); box-shadow:0 0 22px rgba(var(--rgb),.75); }
 .import-btn:disabled { opacity:.6; }
 
 .search {
@@ -184,81 +165,13 @@ select {
 }
 select:focus { border-color:var(--accent); outline:none; }
 
-/* BLACK GLOSSY "ALL DIRECTORS" BUTTON WITH CLEAN NORMAL FONT */
-.dir-btn {
-  position:relative;
-  overflow:hidden;
-  flex:1;
-  min-width:0;
-  display:flex;
-  align-items:center;
-  gap:10px;
-  text-align:left;
-  padding:10px 16px;
-  border-radius:999px;
-  cursor:pointer;
-  font-family:system-ui, -apple-system, sans-serif;
-  font-weight:800;
-  font-size:14px;
-  letter-spacing:.6px;
-  color:#f8fafc;
-  background:linear-gradient(145deg, #181c24, #0b0e14);
-  border:1px solid rgba(255, 255, 255, 0.16);
-  -webkit-backdrop-filter:blur(16px);
-  backdrop-filter:blur(16px);
-  box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.6);
-  transition:transform .18s cubic-bezier(0.4, 0, 0.2, 1), box-shadow .22s ease, border-color .22s ease;
-}
-.dir-btn:active {
-  transform:scale(.97);
-  box-shadow:0 4px 12px rgba(0, 0, 0, 0.6), inset 0 2px 4px rgba(0, 0, 0, 0.8);
-}
-.dir-btn #dirBtnLabel {
-  flex:1;
-  min-width:0;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  color:#ffffff;
-}
-.dir-count {
-  font-size:11px;
-  font-weight:900;
-  padding:3px 10px;
-  border-radius:999px;
-  background:rgba(255, 255, 255, 0.08);
-  border:1px solid rgba(255, 255, 255, 0.12);
-  color:var(--accent);
-  box-shadow:0 0 10px rgba(var(--rgb), 0.3);
-}
-.dir-caret { opacity:.75; font-size:13px; color:var(--accent); }
-
-/* TABS STYLING TO KEEP FULL LABELS DISPLAYED UNBROKEN */
-.tabs {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-  white-space: nowrap;
-  padding-bottom: 2px;
-}
-.tabs::-webkit-scrollbar { display: none; }
-.tabs .btn {
-  flex: 0 0 auto;
-  white-space: nowrap;
-  padding: 7px 12px;
-  font-size: 13px;
-  font-weight: 700;
-}
+.tabs { display:flex; gap:6px; overflow:auto; scrollbar-width:none; }
+.tabs::-webkit-scrollbar { display:none; }
+.tabs .btn { white-space:nowrap; padding:7px 13px; }
 .tabs .btn.on {
-  background: rgba(var(--rgb), .18);
-  border-color: var(--accent);
-  color: var(--accent);
-  box-shadow: 0 0 14px rgba(var(--rgb), .3);
+  background:rgba(var(--rgb),.18);
+  border-color:var(--accent);
+  color:var(--accent);
 }
 
 #list {
@@ -279,9 +192,13 @@ select:focus { border-color:var(--accent); outline:none; }
   align-items:center;
   gap:10px;
   min-width:0;
-  transition:transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s ease, box-shadow 0.2s ease, background 0.2s ease;
+  transition:transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
 }
-.tc.active { border-color:var(--accent); box-shadow:0 0 20px rgba(var(--rgb),.32); }
+.tc:hover {
+  transform:translateY(-2px);
+  border-color:rgba(var(--rgb),.4);
+}
+.tc.active { border-color:var(--accent); box-shadow:0 0 18px rgba(var(--rgb),.25); }
 .tc.played { border-color:rgba(34,197,94,.35); }
 .grid .tc { flex-direction:column; align-items:stretch; text-align:center; }
 
@@ -297,21 +214,9 @@ select:focus { border-color:var(--accent); outline:none; }
   font-size:21px;
   transition:transform 0.3s ease;
 }
+.tc:hover .art { transform:scale(1.05); }
 .grid .art { width:100%; height:95px; font-size:32px; }
 body.noart .art { display:none; }
-
-.eq { display:flex; gap:3px; align-items:flex-end; height:20px; }
-.eq i {
-  width:4px;
-  height:100%;
-  border-radius:2px;
-  background:#fff;
-  transform-origin:bottom;
-  animation:eqb .9s ease-in-out infinite;
-}
-.eq i:nth-child(2) { animation-delay:-.3s; }
-.eq i:nth-child(3) { animation-delay:-.6s; }
-@keyframes eqb { 0%,100% { transform:scaleY(.25); } 50% { transform:scaleY(1); } }
 
 .tx { flex:1; min-width:0; }
 .nm { font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -330,8 +235,8 @@ body.noart .art { display:none; }
   right:10px;
   bottom:calc(10px + env(safe-area-inset-bottom));
   background:var(--glass);
-  -webkit-backdrop-filter:blur(20px);
   backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
   border:1px solid var(--line);
   border-radius:24px;
   padding:12px 14px;
@@ -347,8 +252,6 @@ body.compact #dock .sub, body.compact #prog { display:none; }
 #dock .sub { color:var(--mut); font-size:12px; }
 
 #liveLyricBar {
-  position:relative;
-  overflow:hidden;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -365,7 +268,8 @@ body.compact #dock .sub, body.compact #prog { display:none; }
   cursor:pointer;
   transition:transform .15s ease, background .2s ease, box-shadow 0.2s ease;
 }
-#liveLyricBar:active { transform:scale(.98); box-shadow:0 0 18px rgba(var(--rgb),.5); }
+#liveLyricBar:hover { box-shadow:0 0 12px rgba(var(--rgb),.25); }
+#liveLyricBar:active { transform:scale(.98); }
 #liveLyricBar .lyric-txt {
   white-space:nowrap;
   overflow:hidden;
@@ -386,13 +290,9 @@ body.hide-lyrics #liveLyricBar { display:none; }
 input[type=range] { accent-color:var(--accent); flex:1; width:100%; cursor:pointer; }
 
 .ctl { display:flex; justify-content:center; align-items:center; gap:10px; }
-.ctl .on { color:var(--accent); border-color:var(--accent); box-shadow:0 0 14px rgba(var(--rgb),.4); }
+.ctl .on { color:var(--accent); border-color:var(--accent); }
 .play { width:52px; height:52px; font-size:21px; transition:transform 0.2s ease, box-shadow 0.2s ease; }
-.play.playing { animation:playGlow 2.2s ease-in-out infinite; }
-@keyframes playGlow {
-  0%,100% { box-shadow:0 5px 18px rgba(var(--rgb),.35); }
-  50%     { box-shadow:0 0 30px 6px rgba(var(--rgb),.75); }
-}
+.play:hover { transform:scale(1.05); }
 
 /* FULL-SCREEN SYNCED LYRICS STUDIO + TAP-TO-SEEK + VERSION PICKER */
 #lyricStudio {
@@ -482,43 +382,44 @@ input[type=range] { accent-color:var(--accent); flex:1; width:100%; cursor:point
 .studio-scroll {
   flex:1;
   overflow-y:auto;
-  padding:35vh 12px;
+  padding:30vh 4px;
   display:flex;
   flex-direction:column;
-  gap:16px;
+  gap:14px;
   scroll-behavior:smooth;
-  mask-image:linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
-  -webkit-mask-image:linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+  mask-image:linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%);
+  -webkit-mask-image:linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%);
 }
 .studio-scroll::-webkit-scrollbar { display:none; }
 
 .s-line {
-  position:relative;
-  overflow:hidden;
-  font-size:19px;
+  font-size:20px;
   font-weight:700;
-  line-height:1.5;
+  line-height:1.45;
   color:var(--mut);
-  opacity:.45;
-  padding:10px 14px;
+  opacity:.52;
+  padding:8px 12px;
   border-radius:14px;
-  text-align:center;
   transition:transform .25s cubic-bezier(0.4, 0, 0.2, 1), opacity .25s ease, color .25s ease, background .25s ease;
   cursor:pointer;
   user-select:none;
 }
+.s-line:hover {
+  opacity:.85;
+  background:rgba(var(--rgb),.08);
+}
 .s-line.past {
-  opacity:.32;
+  opacity:.36;
 }
 .s-line.active {
-  font-size:26px;
+  font-size:27px;
   font-weight:900;
   color:var(--text);
   opacity:1;
-  background:rgba(var(--rgb),.18);
-  border:1px solid rgba(var(--rgb),.38);
-  box-shadow:0 10px 30px rgba(var(--rgb),.28);
-  transform:scale(1.04);
+  background:rgba(var(--rgb),.16);
+  border:1px solid rgba(var(--rgb),.32);
+  box-shadow:0 8px 26px rgba(var(--rgb),.22);
+  transform:scale(1.02);
 }
 .s-line .s-ts {
   display:inline-block;
@@ -540,8 +441,6 @@ input[type=range] { accent-color:var(--accent); flex:1; width:100%; cursor:point
 }
 
 .lyric-cand {
-  position:relative;
-  overflow:hidden;
   background:var(--card);
   border:1px solid var(--line);
   border-radius:14px;
@@ -550,7 +449,8 @@ input[type=range] { accent-color:var(--accent); flex:1; width:100%; cursor:point
   cursor:pointer;
   transition:border-color .2s ease, transform .2s ease, box-shadow 0.2s ease;
 }
-.lyric-cand:active { transform:scale(.98); border-color:var(--accent); box-shadow:0 0 18px rgba(var(--rgb),.4); }
+.lyric-cand:active { transform:scale(.98); }
+.lyric-cand:hover { border-color:var(--accent); box-shadow:0 4px 16px rgba(var(--rgb),.15); }
 .lyric-cand-top {
   display:flex;
   justify-content:space-between;
@@ -610,8 +510,8 @@ body.compact #rvdj-widget { bottom:calc(90px + env(safe-area-inset-bottom)); }
   padding:11px 14px;
   border-radius:18px;
   background:var(--glass);
-  -webkit-backdrop-filter:blur(18px);
   backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
   border:1px solid rgba(var(--rgb),.5);
   box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 22px rgba(var(--rgb),.35);
   color:var(--text);
@@ -643,8 +543,6 @@ body.compact #rvdj-widget { bottom:calc(90px + env(safe-area-inset-bottom)); }
   gap:5px;
 }
 .rvdj-lang-pill {
-  position:relative;
-  overflow:hidden;
   border:1px solid rgba(var(--rgb),.5);
   background:rgba(var(--rgb),.18);
   color:var(--accent);
@@ -655,6 +553,7 @@ body.compact #rvdj-widget { bottom:calc(90px + env(safe-area-inset-bottom)); }
   cursor:pointer;
   transition:background 0.2s ease;
 }
+.rvdj-lang-pill:hover { background:rgba(var(--rgb),.3); }
 
 .rvdj-badge {
   border:1px solid rgba(34,197,94,.45);
@@ -674,8 +573,6 @@ body.compact #rvdj-widget { bottom:calc(90px + env(safe-area-inset-bottom)); }
 #rvdj-reply { color:var(--text); font-weight:700; line-height:1.4; overflow-wrap:anywhere; }
 
 #rvdj-fab {
-  position:relative;
-  overflow:hidden;
   pointer-events:auto;
   width:56px;
   height:56px;
@@ -697,6 +594,10 @@ body.compact #rvdj-widget { bottom:calc(90px + env(safe-area-inset-bottom)); }
   display:block;
   filter:drop-shadow(0 0 5px rgba(var(--rgb),.85));
 }
+#rvdj-fab:hover {
+  transform:scale(1.08);
+  box-shadow:0 8px 28px rgba(var(--rgb),.7),inset 0 0 14px rgba(var(--rgb),.35);
+}
 #rvdj-fab:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 #rvdj-widget.listening #rvdj-fab {
   animation:rvdjGlow 1.1s infinite;
@@ -706,14 +607,17 @@ body.compact #rvdj-widget { bottom:calc(90px + env(safe-area-inset-bottom)); }
   70%  { box-shadow:0 0 0 16px rgba(var(--rgb),0),0 0 28px rgba(var(--rgb),.9); }
   100% { box-shadow:0 0 0 0 rgba(var(--rgb),0),0 0 24px rgba(var(--rgb),.85); }
 }
+@media (prefers-reduced-motion:reduce) {
+  #rvdj-widget.listening #rvdj-fab { animation:none; }
+}
 
 /* MODALS */
 .modal {
   position:fixed;
   inset:0;
   background:rgba(0,0,0,.65);
-  -webkit-backdrop-filter:blur(9px);
   backdrop-filter:blur(9px);
+  -webkit-backdrop-filter:blur(9px);
   display:none;
   align-items:flex-end;
   justify-content:center;
@@ -729,8 +633,8 @@ body.compact #rvdj-widget { bottom:calc(90px + env(safe-area-inset-bottom)); }
 
 .panel {
   background:var(--glass);
-  -webkit-backdrop-filter:blur(24px);
   backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
   border:1px solid var(--line);
   width:100%;
   max-width:520px;
@@ -752,140 +656,6 @@ body.compact #rvdj-widget { bottom:calc(90px + env(safe-area-inset-bottom)); }
 .panel h2 { margin:0 0 5px; }
 .panel h3 { margin:20px 0 8px; color:var(--accent); font-size:13px; text-transform:uppercase; letter-spacing:.08em; }
 
-/* DIRECTOR PICKER: GLASSMORPHISM THAT FOLLOWS THE ACCENT COLOUR */
-.dir-modal {
-  z-index:32;
-  background:
-    radial-gradient(circle at 18% 8%, rgba(var(--rgb),.42), transparent 55%),
-    radial-gradient(circle at 85% 90%, rgba(var(--rgb),.30), transparent 55%),
-    rgba(0,0,0,.58);
-  -webkit-backdrop-filter:blur(14px) saturate(1.3);
-  backdrop-filter:blur(14px) saturate(1.3);
-}
-.dir-panel {
-  position:relative;
-  display:flex;
-  flex-direction:column;
-  overflow:hidden;
-  max-height:84vh;
-  padding:18px;
-  background:linear-gradient(145deg, rgba(var(--rgb),.22), rgba(255,255,255,.08) 45%, rgba(var(--rgb),.12));
-  -webkit-backdrop-filter:blur(30px) saturate(1.8);
-  backdrop-filter:blur(30px) saturate(1.8);
-  border:1px solid rgba(255,255,255,.24);
-  box-shadow:
-    0 24px 64px rgba(0,0,0,.5),
-    0 0 46px rgba(var(--rgb),.35),
-    inset 0 1px 0 rgba(255,255,255,.4),
-    inset 0 -1px 0 rgba(255,255,255,.08);
-}
-.dir-orb {
-  position:absolute;
-  border-radius:50%;
-  filter:blur(42px);
-  pointer-events:none;
-  z-index:0;
-}
-.dir-orb.o1 { width:230px; height:230px; top:-80px; left:-60px; background:rgba(var(--rgb),.6); }
-.dir-orb.o2 { width:210px; height:210px; bottom:-70px; right:-50px; background:rgba(var(--rgb),.4); }
-.dir-head, .dir-search, .dir-list { position:relative; z-index:1; }
-.dir-head { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
-.dir-title {
-  flex:1;
-  font-size:19px;
-  font-weight:900;
-  letter-spacing:.3px;
-  text-shadow:0 0 18px rgba(var(--rgb),.7);
-}
-.dir-search {
-  display:flex;
-  align-items:center;
-  gap:8px;
-  padding:0 14px;
-  margin-bottom:12px;
-  border-radius:999px;
-  background:rgba(255,255,255,.1);
-  border:1px solid rgba(255,255,255,.22);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.2);
-  transition:box-shadow .2s ease, border-color .2s ease;
-}
-.dir-search:focus-within { border-color:rgba(var(--rgb),.9); box-shadow:0 0 18px rgba(var(--rgb),.5); }
-.dir-search input {
-  flex:1;
-  min-width:0;
-  background:none;
-  border:0;
-  outline:0;
-  padding:12px 0;
-}
-.dir-list {
-  overflow-y:auto;
-  -webkit-overflow-scrolling:touch;
-  display:flex;
-  flex-direction:column;
-  gap:9px;
-  padding:3px 2px 8px;
-  scrollbar-width:none;
-}
-.dir-list::-webkit-scrollbar { display:none; }
-.dir-row {
-  position:relative;
-  overflow:hidden;
-  display:flex;
-  align-items:center;
-  gap:12px;
-  padding:11px 12px;
-  border-radius:18px;
-  cursor:pointer;
-  background:rgba(255,255,255,.08);
-  border:1px solid rgba(255,255,255,.16);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
-  transition:transform .15s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
-}
-:root[data-theme=light] .dir-row { background:rgba(255,255,255,.6); border-color:rgba(0,0,0,.08); }
-.dir-row:active { transform:scale(.97); }
-.dir-row.on {
-  background:linear-gradient(135deg, rgba(var(--rgb),.38), rgba(var(--rgb),.14));
-  border-color:rgba(var(--rgb),.95);
-  box-shadow:0 0 24px rgba(var(--rgb),.55), inset 0 1px 0 rgba(255,255,255,.35);
-}
-.modal.open .dir-row { animation:rowIn .42s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i) * 28ms); }
-@keyframes rowIn {
-  from { opacity:0; transform:translateY(14px) scale(.97); }
-  to   { opacity:1; transform:translateY(0) scale(1); }
-}
-.dir-av {
-  flex:none;
-  width:42px;
-  height:42px;
-  border-radius:14px;
-  display:grid;
-  place-items:center;
-  font-weight:900;
-  font-size:18px;
-  color:#fff;
-  background:linear-gradient(135deg, var(--accent), rgba(var(--rgb),.45));
-  box-shadow:0 0 16px rgba(var(--rgb),.55), inset 0 1px 0 rgba(255,255,255,.4);
-}
-.dir-info { flex:1; min-width:0; }
-.dir-name { font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.dir-sub { font-size:11px; color:var(--mut); margin-top:3px; }
-.dir-check { color:var(--accent); font-weight:900; font-size:18px; text-shadow:0 0 12px rgba(var(--rgb),.9); }
-.dir-play {
-  flex:none;
-  width:38px;
-  height:38px;
-  border:0;
-  border-radius:50%;
-  cursor:pointer;
-  color:#fff;
-  background:var(--accent);
-  box-shadow:0 0 16px rgba(var(--rgb),.7);
-  transition:transform .15s ease, box-shadow .2s ease;
-}
-.dir-play:active { transform:scale(.88); box-shadow:0 0 28px rgba(var(--rgb),1); }
-.dir-empty { text-align:center; color:var(--mut); padding:26px 0; }
-
 .set {
   display:flex;
   justify-content:space-between;
@@ -899,7 +669,6 @@ body.compact #rvdj-widget { bottom:calc(90px + env(safe-area-inset-bottom)); }
 
 .sw {
   appearance:none;
-  -webkit-appearance:none;
   width:44px;
   height:26px;
   background:var(--line);
@@ -907,9 +676,9 @@ body.compact #rvdj-widget { bottom:calc(90px + env(safe-area-inset-bottom)); }
   position:relative;
   cursor:pointer;
   flex:none;
-  transition:background 0.2s ease, box-shadow .2s ease;
+  transition:background 0.2s ease;
 }
-.sw:checked { background:var(--accent); box-shadow:0 0 14px rgba(var(--rgb),.55); }
+.sw:checked { background:var(--accent); }
 .sw::after {
   content:"";
   position:absolute;
@@ -1039,84 +808,6 @@ body.compact #rvdj-widget { bottom:calc(90px + env(safe-area-inset-bottom)); }
 .edit-field input:focus { border-color:var(--accent); }
 .edit-actions { display:flex; gap:10px; margin-top:22px; }
 .edit-actions button { flex:1; padding:12px; border-radius:12px; }
-
-/* TOAST */
-#toast {
-  position:fixed;
-  left:50%;
-  bottom:calc(170px + env(safe-area-inset-bottom));
-  transform:translate(-50%,14px);
-  max-width:88%;
-  padding:11px 18px;
-  border-radius:999px;
-  background:var(--glass);
-  -webkit-backdrop-filter:blur(18px);
-  backdrop-filter:blur(18px);
-  border:1px solid rgba(var(--rgb),.6);
-  box-shadow:0 0 24px rgba(var(--rgb),.45);
-  font-size:13px;
-  font-weight:700;
-  text-align:center;
-  z-index:60;
-  opacity:0;
-  pointer-events:none;
-  transition:opacity .25s ease, transform .25s ease;
-}
-#toast.show { opacity:1; transform:translate(-50%,0); }
-
-/* CLICK EFFECTS: GLOW RIPPLE + POP */
-.rip {
-  position:absolute;
-  border-radius:50%;
-  pointer-events:none;
-  background:radial-gradient(circle, rgba(255,255,255,.7), rgba(var(--rgb),.5) 45%, transparent 70%);
-  transform:scale(0);
-  opacity:.9;
-  animation:rip .6s ease-out forwards;
-}
-@keyframes rip { to { transform:scale(1); opacity:0; } }
-
-.fxpop { animation:pop .5s ease-out; }
-@keyframes pop {
-  0%   { transform:scale(.92); box-shadow:0 0 0 0 rgba(var(--rgb),.7); }
-  55%  { transform:scale(1.05); box-shadow:0 0 28px 7px rgba(var(--rgb),.5); }
-  100% { transform:scale(1); box-shadow:0 0 0 0 rgba(var(--rgb),0); }
-}
-
-/* LIST ENTRANCE */
-#list.enter .tc { animation:cardIn .42s cubic-bezier(.2,.8,.2,1) both; }
-#list.enter .tc:nth-child(2) { animation-delay:.04s; }
-#list.enter .tc:nth-child(3) { animation-delay:.08s; }
-#list.enter .tc:nth-child(4) { animation-delay:.12s; }
-#list.enter .tc:nth-child(5) { animation-delay:.16s; }
-#list.enter .tc:nth-child(6) { animation-delay:.2s; }
-#list.enter .tc:nth-child(7) { animation-delay:.24s; }
-#list.enter .tc:nth-child(8) { animation-delay:.28s; }
-@keyframes cardIn {
-  from { opacity:0; transform:translateY(16px); }
-  to   { opacity:1; transform:translateY(0); }
-}
-
-@media (prefers-reduced-motion:reduce) {
-  .rip { display:none; }
-  .fxpop, .play.playing, #list.enter .tc, .eq i, .modal.open .dir-row, #rvdj-widget.listening #rvdj-fab { animation:none !important; }
-}
-
-@media (hover:hover) {
-  .tc:hover { transform:translateY(-2px); border-color:rgba(var(--rgb),.4); }
-  .tc:hover .art { transform:scale(1.05); }
-  .play:hover { transform:scale(1.05); }
-  .dir-btn:hover { box-shadow:0 10px 30px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.3); }
-  .dir-row:hover { border-color:rgba(var(--rgb),.7); box-shadow:0 0 18px rgba(var(--rgb),.4), inset 0 1px 0 rgba(255,255,255,.25); }
-  .s-line:hover { opacity:.85; background:rgba(var(--rgb),.08); }
-  .lyric-cand:hover { border-color:var(--accent); box-shadow:0 4px 16px rgba(var(--rgb),.15); }
-  .rvdj-lang-pill:hover { background:rgba(var(--rgb),.3); }
-  #liveLyricBar:hover { box-shadow:0 0 12px rgba(var(--rgb),.25); }
-  #rvdj-fab:hover {
-    transform:scale(1.08);
-    box-shadow:0 8px 28px rgba(var(--rgb),.7),inset 0 0 14px rgba(var(--rgb),.35);
-  }
-}
 </style>
 </head>
 
@@ -1142,12 +833,7 @@ body.compact #rvdj-widget { bottom:calc(90px + env(safe-area-inset-bottom)); }
   </div>
 
   <div class="row">
-    <button type="button" class="dir-btn" id="dirBtn" aria-haspopup="dialog">
-      <span>🎼</span>
-      <span id="dirBtnLabel">ALL DIRECTORS</span>
-      <span class="dir-count" id="dirBtnCount">0</span>
-      <span class="dir-caret">▾</span>
-    </button>
+    <select id="dir"></select>
     <button class="btn" id="viewBtn">▦ Grid</button>
   </div>
 
@@ -1158,25 +844,6 @@ body.compact #rvdj-widget { bottom:calc(90px + env(safe-area-inset-bottom)); }
 
 <input type="file" id="files" accept="audio/*" multiple hidden>
 <audio id="au" preload="auto" playsinline webkit-playsinline></audio>
-
-<div id="toast" role="status"></div>
-
-<!-- DIRECTOR PICKER (GLASSMORPHISM) -->
-<div class="modal dir-modal" id="dirModal">
-  <div class="panel dir-panel">
-    <div class="dir-orb o1"></div>
-    <div class="dir-orb o2"></div>
-    <div class="dir-head">
-      <div class="dir-title">🎼 Music Directors</div>
-      <button type="button" class="btn ic" id="dirClose">✕</button>
-    </div>
-    <div class="dir-search">
-      <span>🔍</span>
-      <input id="dirSearch" placeholder="Find a director..." autocomplete="off">
-    </div>
-    <div class="dir-list" id="dirList"></div>
-  </div>
-</div>
 
 <!-- FULL-SCREEN ADVANCED LYRICS STUDIO + TAP-TO-SEEK + VERSION PICKER -->
 <div id="lyricStudio" aria-hidden="true">
@@ -1313,39 +980,6 @@ body.compact #rvdj-widget { bottom:calc(90px + env(safe-area-inset-bottom)); }
       <input type="checkbox" class="sw" id="autoResume">
     </div>
 
-    <h3>🎧 AirPods &amp; Earbuds Powers</h3>
-    <div class="lyrics-settings-box">
-      <div class="sb" style="font-weight:700;line-height:1.5;margin:0 0 6px">
-        ✅ 1 press = play / pause instantly<br>
-        ✅ 2 presses = next song · 3 presses = previous song (AirPods send these themselves)
-      </div>
-      <div class="set">
-        <label>Pause when earbuds disconnect or are removed</label>
-        <input type="checkbox" class="sw" id="earPause">
-      </div>
-      <div class="set">
-        <label>Resume when earbuds reconnect</label>
-        <input type="checkbox" class="sw" id="earResume">
-      </div>
-      <div class="set">
-        <label>Smart multi-tap for earbuds that only send play / pause<br>
-          <span class="sb">2 taps = next · 3 taps = previous · 4 taps = favourite</span></label>
-        <input type="checkbox" class="sw" id="multiTap">
-      </div>
-      <div class="set">
-        <label>Skip step for seek buttons</label>
-        <select id="seekStep">
-          <option value="0">Off</option>
-          <option value="5">5 seconds</option>
-          <option value="10">10 seconds</option>
-          <option value="15">15 seconds</option>
-          <option value="30">30 seconds</option>
-        </select>
-      </div>
-      <div class="sb" style="margin-top:10px;font-weight:700">Buttons received from your earbuds / lock screen:</div>
-      <pre id="mediaLog" class="sb" style="margin:4px 0 0;white-space:pre-wrap;font-size:11px;line-height:1.5">Press your earbud once, then open this screen.</pre>
-    </div>
-
     <h3>🎧 Voice DJ &amp; Audio</h3>
     <div class="set">
       <label>DJ Voice (Ladies / Gents)</label>
@@ -1373,6 +1007,8 @@ body.compact #rvdj-widget { bottom:calc(90px + env(safe-area-inset-bottom)); }
           🎙️ Speak Command
         </button>
       </div>
+      <div class="sb" style="margin-top:10px;font-weight:700">Earbud / lock-screen buttons received:</div>
+      <pre id="mediaLog" class="sb" style="margin:4px 0 0;white-space:pre-wrap;font-size:11px;line-height:1.5">Press your earbud once, then open this screen.</pre>
     </div>
 
     <h3>🎤 Advanced Synced Lyrics Studio</h3>
@@ -1535,12 +1171,6 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-/* NO ZOOM: block pinch / gesture zoom and double-tap zoom everywhere */
-["gesturestart", "gesturechange", "gestureend"].forEach(ev =>
-  document.addEventListener(ev, e => e.preventDefault())
-);
-document.addEventListener("dblclick", e => e.preventDefault());
-
 /* 2. HELPERS */
 const $ = id => document.getElementById(id);
 const au = $("au");
@@ -1568,16 +1198,6 @@ const cleanDisplay = s => String(s || "")
 const normSearch = s => cleanDisplay(s)
   .toLowerCase()
   .replace(/[^a-z0-9\u0B80-\u0BFF]+/g, "");
-
-/* small message bubble */
-let toastTimer = null;
-function flash(msg, ms = 2400) {
-  const t = $("toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove("show"), ms);
-}
 
 /* 3. TAMIL -> ENGLISH PHONETIC TRANSLITERATION */
 const TAMIL_VOWELS = {
@@ -1686,16 +1306,12 @@ const delRec = id => new Promise((res, rej) => {
   t.onerror = () => rej(t.error);
 });
 
-/* 5. SETTINGS */
+/* 5. SETTINGS (PURE ORIGINAL HARDWARE AUDIO) */
 const DEF = {
   theme: "system",
   accent: "#1d72fe",
   shakeSkip: false,
   autoResume: true,
-  earPause: true,
-  earResume: false,
-  multiTap: false,
-  seekStep: 10,
   showLyrics: true,
   autoLyrics: true,
   voiceGender: "female",
@@ -1859,7 +1475,6 @@ let tracks = [];
 let cur = -1;
 let url = null;
 let tab = "all";
-let curDir = "ALL";
 let shown = 0;
 let view = [];
 let smartQueue = [];
@@ -2350,7 +1965,7 @@ $("fetchLyricsNowBtn").onclick = () => {
 function compute() {
   const rawQ = $("q").value.trim().toLowerCase();
   const cleanQ = normSearch(rawQ);
-  const d = curDir;
+  const d = $("dir").value || "ALL";
 
   let a = tracks.map((t, i) => i).filter(i => {
     const t = tracks[i];
@@ -2384,7 +1999,7 @@ function card(i) {
   const played = hasPlayedToday(t.id);
   return `
     <div class="tc ${on ? "active" : ""} ${played ? "played" : ""}">
-      <div class="art">${pl ? '<div class="eq"><i></i><i></i><i></i></div>' : "♬"}</div>
+      <div class="art">♬</div>
       <div class="tx">
         <div class="nm">${esc(t.title)}</div>
         <div class="sb">${esc(t.director)}</div>
@@ -2406,7 +2021,6 @@ function more(n = 40) {
   shown = e;
 }
 
-let enterTimer = null;
 function render() {
   compute();
   const L = $("list");
@@ -2418,11 +2032,6 @@ function render() {
     L.innerHTML = '<div class="empty">Nothing here yet.</div>';
   } else {
     more();
-    L.classList.remove("enter");
-    void L.offsetWidth;
-    L.classList.add("enter");
-    clearTimeout(enterTimer);
-    enterTimer = setTimeout(() => L.classList.remove("enter"), 700);
   }
 }
 
@@ -2440,93 +2049,15 @@ addEventListener("scroll", () => {
   if (innerHeight + scrollY >= document.body.offsetHeight - 500 && shown < view.length) more();
 });
 
-function dirCounts() {
-  const m = new Map();
-  tracks.forEach(t => { if (t.director) m.set(t.director, (m.get(t.director) || 0) + 1); });
-  return m;
-}
-
-function updateDirButton() {
-  const m = dirCounts();
-  $("dirBtnLabel").textContent = curDir === "ALL" ? "ALL DIRECTORS" : curDir;
-  $("dirBtnCount").textContent = curDir === "ALL" ? tracks.length : (m.get(curDir) || 0);
-}
-
 function dirs() {
-  const m = dirCounts();
-  if (curDir !== "ALL" && !m.has(curDir)) curDir = "ALL";
-  updateDirButton();
+  const c = $("dir").value || "ALL";
+  const d = [...new Set(tracks.map(t => t.director))].filter(Boolean).sort();
+  $("dir").innerHTML = '<option value="ALL">ALL DIRECTORS</option>' + d.map(x => `<option>${esc(x)}</option>`).join("");
+  $("dir").value = d.includes(c) ? c : "ALL";
 }
 
-function setDir(d) {
-  curDir = d;
-  updateDirButton();
-  render();
-}
-
-function renderDirList(filter = "") {
-  const q = String(filter).trim().toLowerCase();
-  const counts = dirCounts();
-  const names = [...counts.keys()]
-    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }))
-    .filter(n => !q || n.toLowerCase().includes(q) || normSearch(n).includes(normSearch(q)));
-
-  const row = (value, label, n, i, letter) => `
-    <div class="dir-row ${value === curDir ? "on" : ""}" data-dir="${esc(value)}" style="--i:${Math.min(i, 10)}">
-      <div class="dir-av">${esc(letter)}</div>
-      <div class="dir-info">
-        <div class="dir-name">${esc(label)}</div>
-        <div class="dir-sub">${n} song${n === 1 ? "" : "s"}</div>
-      </div>
-      ${value === curDir ? '<span class="dir-check">✓</span>' : ""}
-      <button type="button" class="dir-play" data-play="${esc(value)}" aria-label="Play ${esc(label)}">▶</button>
-    </div>`;
-
-  const out = [];
-  if (!q) out.push(row("ALL", "ALL DIRECTORS", tracks.length, 0, "♬"));
-  names.forEach((d, i) => out.push(row(d, d, counts.get(d), i + 1, (d.trim()[0] || "♪").toUpperCase())));
-
-  $("dirList").innerHTML = out.length ? out.join("") : '<div class="dir-empty">No director found.</div>';
-}
-
-function openDir() {
-  $("dirSearch").value = "";
-  renderDirList();
-  $("dirModal").classList.add("open");
-}
-function closeDir() { $("dirModal").classList.remove("open"); }
-
-function playDirectorNow() {
-  compute();
-  const fresh = view.filter(i => !hasPlayedToday(tracks[i].id));
-  const base = fresh.length ? fresh : view;
-  if (!base.length) return;
-  const idx = base[Math.random() * base.length | 0];
-  load(idx).then(ok => { if (ok) play(); });
-}
-
-$("dirBtn").onclick = openDir;
-$("dirClose").onclick = closeDir;
-$("dirModal").onclick = e => { if (e.target === $("dirModal")) closeDir(); };
-$("dirSearch").oninput = () => renderDirList($("dirSearch").value);
-$("dirList").onclick = e => {
-  const pb = e.target.closest("[data-play]");
-  if (pb) {
-    setDir(pb.dataset.play);
-    closeDir();
-    playDirectorNow();
-    return;
-  }
-  const rw = e.target.closest("[data-dir]");
-  if (rw) {
-    setDir(rw.dataset.dir);
-    closeDir();
-  }
-};
-
-/* Tabs with full names for Most Played and Favourites */
 $("tabs").innerHTML = [
-  ["all", "All"], ["recent", "🕘 Recent"], ["most", "🔥 Most Played"], ["fav", "♥ Favourites"]
+  ["all", "All"], ["recent", "🕘 Recent"], ["most", "🔥 Most played"], ["fav", "♥ Favourites"]
 ].map(([k, v]) => `<button class="btn ${k === "all" ? "on" : ""}" data-t="${k}">${v}</button>`).join("");
 
 $("tabs").onclick = e => {
@@ -2534,6 +2065,7 @@ $("tabs").onclick = e => {
   if (!b) return;
   tab = b.dataset.t;
   [...$("tabs").children].forEach(x => x.classList.toggle("on", x === b));
+  // Smooth tab switch animation effect
   const listEl = $("list");
   listEl.style.opacity = "0";
   listEl.style.transform = "translateY(6px)";
@@ -2545,6 +2077,7 @@ $("tabs").onclick = e => {
 };
 
 $("q").oninput = render;
+$("dir").onchange = render;
 $("viewBtn").onclick = () => {
   const newView = st.view === "grid" ? "list" : "grid";
   set({ view: newView });
@@ -2564,11 +2097,10 @@ let wakeLock = null;
 let userPaused = true;
 let mediaArtDataUrl = null;
 
+/* BACKGROUND-PLAY STATE */
 let resumeTimer = null;
 let resumeTries = 0;
-let ignorePauseUntil = 0;
-let deviceHold = false;
-let deviceHoldAt = 0;
+let ignorePauseUntil = 0;   // our own pause inside load() must not trigger auto-resume
 
 function setMediaState(state) {
   if ("mediaSession" in navigator) {
@@ -2582,13 +2114,16 @@ function cancelResume() {
   resumeTries = 0;
 }
 
+/* The phone (call, Siri, another app's audio, notification, lock) paused the song,
+   not the user: try to continue. A few attempts with growing gaps, so we never
+   spam or fight another app forever. */
 function scheduleResume() {
-  if (!st.autoResume || userPaused || au.ended || busy || cur < 0 || deviceHold) return;
+  if (!st.autoResume || userPaused || au.ended || busy || cur < 0) return;
   if (resumeTimer) return;
-  const delays = st.earPause ? [800, 1500, 3000, 5000, 9000, 15000] : [0, 300, 900, 2000, 4000, 8000, 15000];
+  const delays = [0, 300, 900, 2000, 4000, 8000, 15000];
   const attempt = () => {
     resumeTimer = null;
-    if (userPaused || deviceHold || !au.paused || au.ended || cur < 0) { resumeTries = 0; return; }
+    if (userPaused || !au.paused || au.ended || cur < 0) { resumeTries = 0; return; }
     const p = au.play();
     if (p && p.catch) p.catch(() => {});
     resumeTries++;
@@ -2601,9 +2136,9 @@ function scheduleResume() {
   resumeTimer = setTimeout(attempt, delays[0]);
 }
 
+/* Instant paths used by AirPods / lock screen: no waiting, no re-rendering first */
 function fastPlay() {
   userPaused = false;
-  deviceHold = false;
   cancelResume();
   if (cur < 0 || !au.currentSrc) { play(); return; }
   setMediaState("playing");
@@ -2620,6 +2155,7 @@ function fastPause() {
   releaseWakeLock();
 }
 
+/* Pre-load icon-512.png as an inline Data URL so MediaSession notification never stalls in background */
 fetch("./icon-512.png")
   .then(r => r.ok ? r.blob() : null)
   .then(blob => {
@@ -2660,8 +2196,9 @@ function syncMediaPosition() {
   } catch (_) {}
 }
 
-let shuffleNext = null;
+let shuffleNext = null;   // the random song already chosen for "next" (so preloading matches)
 
+/* peek = plan only: do not consume the queue and treat the current song as already played */
 function pickNext(dir = 1, peek = false) {
   if (dir === 1 && smartQueue.length) {
     const nextIdx = peek ? smartQueue[0] : smartQueue.shift();
@@ -2672,6 +2209,7 @@ function pickNext(dir = 1, peek = false) {
   const base = view.length ? view : tracks.map((t, i) => i);
   let pool = base.filter(i => !hasPlayedToday(tracks[i].id) && !(peek && i === cur));
   if (!pool.length) {
+    // every song has been played today: start a fresh round instead of stopping
     if (!peek) jset(DAILY_KEY, { date: localDate(), ids: [] });
     pool = base.filter(i => base.length === 1 || i !== cur);
   }
@@ -2691,7 +2229,7 @@ function pickNext(dir = 1, peek = false) {
   if (p < 0) return pool[0];
   const n = p + dir;
   if (n >= 0 && n < pool.length) return pool[n];
-  return pool[(n + pool.length) % pool.length];
+  return pool[(n + pool.length) % pool.length];   // wrap around: never just stop
 }
 
 async function load(i, preUrl) {
@@ -2704,6 +2242,9 @@ async function load(i, preUrl) {
     u = URL.createObjectURL(r.blob);
   }
 
+  // Flush the previous buffer to prevent Bluetooth "struck" clicks/stutters.
+  // Only while the app is on screen: pausing in the background can make the
+  // phone drop the audio session, and then the next song never starts.
   ignorePauseUntil = Date.now() + 400;
   const visibleNow = document.visibilityState === "visible";
   if (visibleNow) au.pause();
@@ -2730,7 +2271,6 @@ async function load(i, preUrl) {
 
 async function play() {
   userPaused = false;
-  deviceHold = false;
   cancelResume();
   if (cur < 0 && tracks.length) {
     compute();
@@ -2762,8 +2302,6 @@ function syncIcons() {
   const icon = au.paused ? "▶" : "❚❚";
   $("play").textContent = icon;
   $("studioPlay").textContent = icon;
-  $("play").classList.toggle("playing", !au.paused);
-  $("studioPlay").classList.toggle("playing", !au.paused);
   if ("mediaSession" in navigator) {
     navigator.mediaSession.playbackState = au.paused ? "paused" : "playing";
   }
@@ -2797,6 +2335,11 @@ async function go(dir = 1) {
   }
 }
 
+/* NEXT-SONG PRELOAD
+   While a song plays, the next song's file is read from storage and kept ready.
+   When the song ends, the switch is then instant and synchronous. That keeps the
+   phone's audio session alive in the background, where waiting for the database
+   at that moment is what made the music stop after a song or two. */
 let preloading = false;
 let preloadedForUrl = null;
 
@@ -2818,6 +2361,7 @@ async function preloadNext() {
   }
 }
 
+/* Called inside the 'ended' event with the next song already preloaded */
 function fastSwitch(n) {
   const t = tracks[n];
   const u = pre.url;
@@ -2830,12 +2374,13 @@ function fastSwitch(n) {
   cur = n;
   au.src = u;
   au.preservesPitch = true;
-  au.playbackRate = +st.speed || 1;
+  au.playbackRate = +st.speed || 1;   // a new source resets the speed
   baseVol();
-  const p = au.play();
+  const p = au.play();                // synchronous inside 'ended': allowed in the background
   if (p && p.catch) p.catch(() => scheduleResume());
   if (oldUrl && oldUrl !== u) URL.revokeObjectURL(oldUrl);
   setMediaState("playing");
+  // screen / lock-screen bookkeeping only, the audio is already going
   $("dT").textContent = t.title;
   $("dS").textContent = t.director;
   $("bar").value = 0;
@@ -2856,7 +2401,7 @@ let ended = false;
 au.onplay = () => {
   ended = false;
   userPaused = false;
-  if (au.currentTime < 3) count();
+  if (au.currentTime < 3) count();   // count a song once, not on every auto-resume
   syncMediaPosition();
   syncIcons();
 };
@@ -2864,7 +2409,7 @@ au.onplaying = () => {
   cancelResume();
   setMediaState("playing");
   syncMediaPosition();
-  if (preloadedForUrl !== url) {
+  if (preloadedForUrl !== url) {      // once per song
     preloadedForUrl = url;
     setTimeout(preloadNext, 600);
   }
@@ -2872,6 +2417,7 @@ au.onplaying = () => {
 au.onloadedmetadata = syncMediaPosition;
 au.onpause = () => {
   syncIcons();
+  // paused by the phone (not by the user, not by a song change): continue
   if (!userPaused && !au.ended && Date.now() > ignorePauseUntil) scheduleResume();
 };
 au.onended = () => {
@@ -2899,6 +2445,7 @@ au.onended = () => {
   }
 
   if (st.repeat === "one" && finished) {
+    // repeat-one: start the same song again straight away
     au.currentTime = 0;
     const rp = au.play();
     if (rp && rp.catch) rp.catch(() => scheduleResume());
@@ -2909,9 +2456,9 @@ au.onended = () => {
   setMediaState("playing");
   const n = pickNext(1);
   if (n >= 0 && pre && pre.idx === n && pre.id === tracks[n].id) {
-    fastSwitch(n);
+    fastSwitch(n);            // instant, synchronous: survives the background
   } else {
-    go(1);
+    go(1);                    // fallback: read the file from storage first
   }
 };
 au.onerror = () => { if (!busy && tracks[cur]) go(1); };
@@ -2952,6 +2499,7 @@ $("repBtn").onclick = () => {
   sync();
 };
 
+/* DIRECT ZERO-DELAY AIRPODS / BLUETOOTH MEDIA SESSION (SINGLE-TAP PLAY/PAUSE) */
 function media(t) {
   if (!("mediaSession" in navigator)) return;
   const icon192 = mediaArtDataUrl || new URL("./icon-192.png", location.href).href;
@@ -2970,7 +2518,12 @@ function media(t) {
   registerMediaHandlers();
 }
 
+/* Registered once at start-up (and refreshed per song) so AirPods / lock-screen
+   buttons work from the very first tap, in or out of the app. */
+let lastMediaAct = 0;
 const mediaLogLines = [];
+
+/* Shows the last earbud / lock-screen buttons the phone sent (Settings > Voice DJ & Audio) */
 function logMedia(text) {
   const d = new Date();
   const ts = d.toLocaleTimeString([], { hour12: false }) + "." + String(d.getMilliseconds()).padStart(3, "0");
@@ -2980,137 +2533,35 @@ function logMedia(text) {
   if (el) el.textContent = mediaLogLines.join("\n");
 }
 
-function favouriteCurrent() {
-  const t = tracks[cur];
-  if (!t) return;
-  if (favs.includes(t.id)) {
-    favs = favs.filter(x => x !== t.id);
-    flash("♡ Removed from favourites");
-  } else {
-    favs.push(t.id);
-    flash("♥ Added to favourites: " + cleanDisplay(t.title));
-  }
-  jset("rishi_favs", favs);
-  refresh();
-}
-
-function seekBy(sec) {
-  if (cur < 0 || !au.currentSrc) return;
-  const max = isFinite(au.duration) ? au.duration : Infinity;
-  au.currentTime = Math.max(0, Math.min(max - 0.1, au.currentTime + sec));
-  syncMediaPosition();
-  logMedia("seek " + (sec > 0 ? "+" : "") + sec + "s");
-}
-
-let lastMediaAct = 0;
-let tapCount = 0;
-let tapTimer = null;
-let tapBasePlaying = false;
-
-function applyToggle(action) {
-  if (action === "play") fastPlay();
-  else if (action === "pause") fastPause();
-  else (au.paused ? fastPlay() : fastPause());
-}
-
-function headsetToggle(action) {
+/* Some earbuds send a play AND a pause for ONE press, which cancel out and feel like
+   "I must press twice". Only the first command of a press is used. */
+function mediaGate(action) {
   const now = Date.now();
-  const gap = st.multiTap ? 120 : 450;
-  const since = now - lastMediaAct;
-  const dup = since < gap;
-  logMedia(action + (dup ? `  (ignored: same press, ${since}ms)` : (st.multiTap ? `  (tap ${tapCount + 1})` : "")));
-  if (dup) return;
+  const duplicate = now - lastMediaAct < 450;
+  logMedia(action + (duplicate ? "  (ignored: same press)" : ""));
+  if (duplicate) return false;
   lastMediaAct = now;
-
-  if (!st.multiTap) { applyToggle(action); return; }
-
-  tapCount++;
-  clearTimeout(tapTimer);
-  if (tapCount === 1) {
-    tapBasePlaying = !au.paused;
-    applyToggle(action);
-    tapTimer = setTimeout(() => { tapCount = 0; }, 650);
-    return;
-  }
-  if (tapCount === 2) (tapBasePlaying ? fastPlay() : fastPause());
-  tapTimer = setTimeout(() => {
-    const n = tapCount;
-    tapCount = 0;
-    if (n === 2) { userPaused = false; cancelResume(); go(1); }
-    else if (n === 3) { userPaused = false; cancelResume(); go(-1); }
-    else if (n >= 4) favouriteCurrent();
-  }, 450);
+  return true;
 }
 
 function registerMediaHandlers() {
   if (!("mediaSession" in navigator)) return;
   const handlers = {
-    play: () => headsetToggle("play"),
-    pause: () => headsetToggle("pause"),
-    stop: () => { logMedia("stop"); fastPause(); },
-    nexttrack: () => { logMedia("next"); userPaused = false; deviceHold = false; cancelResume(); go(1); },
-    previoustrack: () => { logMedia("previous"); userPaused = false; deviceHold = false; cancelResume(); prevTrack(); },
+    play: () => { if (mediaGate("play")) fastPlay(); },
+    pause: () => { if (mediaGate("pause")) fastPause(); },
+    stop: () => { if (mediaGate("stop")) fastPause(); },
+    nexttrack: () => { logMedia("next"); userPaused = false; cancelResume(); go(1); },
+    previoustrack: () => { logMedia("previous"); userPaused = false; cancelResume(); prevTrack(); },
     seekto: e => {
       if (e.seekTime != null && isFinite(e.seekTime)) {
         au.currentTime = e.seekTime;
         syncMediaPosition();
       }
-    },
-    seekbackward: st.seekStep > 0 ? e => seekBy(-((e && e.seekOffset) || st.seekStep)) : null,
-    seekforward: st.seekStep > 0 ? e => seekBy((e && e.seekOffset) || st.seekStep) : null
+    }
   };
   for (const action in handlers) {
     try { navigator.mediaSession.setActionHandler(action, handlers[action]); } catch (_) {}
   }
-}
-
-addEventListener("keydown", e => {
-  const tag = (e.target && e.target.tagName || "").toLowerCase();
-  if (tag === "input" || tag === "textarea" || tag === "select") return;
-  if (e.key === "MediaPlayPause") { e.preventDefault(); headsetToggle("toggle"); }
-  else if (e.key === "MediaTrackNext") { e.preventDefault(); logMedia("key next"); go(1); }
-  else if (e.key === "MediaTrackPrevious") { e.preventDefault(); logMedia("key previous"); prevTrack(); }
-  else if (e.key === "MediaStop") { e.preventDefault(); fastPause(); }
-  else if (e.code === "Space" && e.target === document.body) { e.preventDefault(); au.paused ? play() : pause(); }
-});
-
-let outCount = -1;
-
-async function countOutputs() {
-  try {
-    const l = await navigator.mediaDevices.enumerateDevices();
-    return l.filter(d => d.kind === "audiooutput").length;
-  } catch (_) { return -1; }
-}
-
-async function onDeviceChange() {
-  const n = await countOutputs();
-  const prev = outCount;
-  outCount = n;
-  logMedia(`audio device change (${prev} → ${n})`);
-  if (n < 0 || prev < 0) return;
-
-  if (n < prev) {
-    if (st.earPause && !userPaused && cur >= 0) {
-      deviceHold = true;
-      deviceHoldAt = Date.now();
-      cancelResume();
-      if (!au.paused) au.pause();
-      setMediaState("paused");
-      syncIcons();
-      flash("🎧 Earbuds disconnected: paused");
-    }
-  } else if (n > prev) {
-    if (st.earResume && deviceHold && Date.now() - deviceHoldAt < 15 * 60 * 1000) {
-      flash("🎧 Earbuds connected: playing");
-      fastPlay();
-    }
-  }
-}
-
-if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
-  navigator.mediaDevices.addEventListener("devicechange", onDeviceChange);
-  countOutputs().then(n => { outCount = n; });
 }
 
 /* 10. CARD ACTIONS, IMPORT & DUPLICATE CLEANER */
@@ -3410,7 +2861,7 @@ function scoreSongsByVoice(rawQuery) {
 
     if (qSkel && tSkel === qSkel) score += 120;
     else if (qSkel && tSkel.includes(qSkel) && qSkel.length >= 3) score += 85;
-    else if (tSkel && qSkel.includes(tSkel) && tSkel.length >= 3) score += 80;
+    else if (tSkel && qSkel.includes(tSkel) && qSkel.length >= 3) score += 80;
     if (qSkel && dSkel && (dSkel.includes(qSkel) || qSkel.includes(dSkel)) && qSkel.length >= 3) score += 90;
 
     words.forEach(w => {
@@ -3779,7 +3230,6 @@ const bind = (id, key, conv = x => x, evt = "change") => {
     set({ [key]: conv(el.type === "checkbox" ? el.checked : el.value) });
     if (["sort", "view"].includes(key)) render();
     if (key === "autoLyrics" && st.autoLyrics && tracks[cur]) fetchLyricsAutomatically(tracks[cur]);
-    if (key === "seekStep") registerMediaHandlers();
     sync();
   });
 };
@@ -3787,7 +3237,6 @@ const bind = (id, key, conv = x => x, evt = "change") => {
 function sync() {
   for (const [id, k] of [
     ["theme", "theme"], ["shakeSkip", "shakeSkip"], ["autoResume", "autoResume"],
-    ["earPause", "earPause"], ["earResume", "earResume"], ["multiTap", "multiTap"], ["seekStep", "seekStep"],
     ["showLyrics", "showLyrics"], ["autoLyricsToggle", "autoLyrics"],
     ["djGenderSelect", "voiceGender"], ["djLangSelect", "voiceLang"],
     ["autoplay", "autoplay"],
@@ -3808,10 +3257,6 @@ function sync() {
 bind("theme", "theme");
 bind("shakeSkip", "shakeSkip");
 bind("autoResume", "autoResume");
-bind("earPause", "earPause");
-bind("earResume", "earResume");
-bind("multiTap", "multiTap");
-bind("seekStep", "seekStep", Number);
 bind("showLyrics", "showLyrics");
 bind("autoLyricsToggle", "autoLyrics");
 bind("djGenderSelect", "voiceGender");
@@ -3835,7 +3280,7 @@ function refreshStatsCard() {
 
   let topSongTitle = "—";
   let topSongPlays = 0;
-  const dirCountsPlays = {};
+  const dirCounts = {};
 
   tracks.forEach(t => {
     const c = plays[t.id] || 0;
@@ -3844,13 +3289,13 @@ function refreshStatsCard() {
       topSongTitle = cleanDisplay(t.title);
     }
     if (c > 0 && t.director && t.director !== "UNKNOWN DIRECTOR") {
-      dirCountsPlays[t.director] = (dirCountsPlays[t.director] || 0) + c;
+      dirCounts[t.director] = (dirCounts[t.director] || 0) + c;
     }
   });
 
   let topDir = "—";
   let maxDirPlays = 0;
-  for (const [d, c] of Object.entries(dirCountsPlays)) {
+  for (const [d, c] of Object.entries(dirCounts)) {
     if (c > maxDirPlays) { maxDirPlays = c; topDir = d; }
   }
 
@@ -3968,7 +3413,7 @@ addEventListener("appinstalled", () => { LS.setItem("rishi_pwa_installed", "true
 
 /* BACKGROUND KEEP-ALIVE: continue only if the PHONE stopped the song, never if the user did */
 function resumeIfSystemPaused() {
-  if (!st.autoResume || userPaused || deviceHold || cur < 0 || au.ended || busy) return;
+  if (!st.autoResume || userPaused || cur < 0 || au.ended || busy) return;
   if (au.paused) scheduleResume();
   syncMediaPosition();
 }
@@ -3986,32 +3431,7 @@ setInterval(() => {
   else if (!au.paused) syncMediaPosition();
 }, 2000);
 
-/* 14. CLICK EFFECTS: GLOW RIPPLE + POP ON EVERY BUTTON */
-const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const FX_SEL = ".btn,.import-btn,.dir-btn,.dir-row,.dir-play,#rvdj-fab,#liveLyricBar,.lyric-cand,.s-line,.rvdj-lang-pill";
-
-document.addEventListener("pointerdown", e => {
-  if (REDUCED || !e.target.closest) return;
-  const el = e.target.closest(FX_SEL);
-  if (!el) return;
-
-  const r = el.getBoundingClientRect();
-  const d = Math.max(r.width, r.height) * 2.2;
-  const s = document.createElement("span");
-  s.className = "rip";
-  s.style.width = s.style.height = d + "px";
-  s.style.left = (e.clientX - r.left - d / 2) + "px";
-  s.style.top = (e.clientY - r.top - d / 2) + "px";
-  el.appendChild(s);
-  s.addEventListener("animationend", () => s.remove());
-
-  el.classList.remove("fxpop");
-  void el.offsetWidth;
-  el.classList.add("fxpop");
-  setTimeout(() => el.classList.remove("fxpop"), 520);
-}, { passive: true });
-
-/* 15. INIT */
+/* 14. INIT */
 apply();
 sync();
 registerMediaHandlers();
