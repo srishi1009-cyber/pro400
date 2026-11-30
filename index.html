@@ -1,3 +1,11 @@
+
+
+
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -52,6 +60,9 @@ html {
 input[type=range] { touch-action:pan-y; }
 
 body {
+  touch-action:pan-x pan-y;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
   margin:0;
   background:var(--bg);
   color:var(--text);
@@ -1189,6 +1200,15 @@ if ("serviceWorker" in navigator) {
 ["gesturestart", "gesturechange", "gestureend"].forEach(ev =>
   document.addEventListener(ev, e => e.preventDefault(), { passive: false })
 );
+
+// Block multi-finger pinch gestures while preserving normal scrolling.
+const preventMultiTouchZoom = e => {
+  if (e.touches && e.touches.length > 1) e.preventDefault();
+};
+document.addEventListener("touchstart", preventMultiTouchZoom, { passive: false });
+document.addEventListener("touchmove", preventMultiTouchZoom, { passive: false });
+
+// Block double-tap zoom.
 document.addEventListener("dblclick", e => e.preventDefault(), { passive: false });
 
 /* 2. HELPERS */
@@ -3478,3 +3498,7 @@ initDB().then(async () => {
 
 </body>
 </html>
+
+
+
+
