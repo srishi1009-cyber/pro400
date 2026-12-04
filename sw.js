@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rishi-music-gh-v100';
+const CACHE_NAME = 'rishi-music-gh-v150';
 
 const ASSETS_TO_CACHE = [
     './',
