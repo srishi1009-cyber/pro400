@@ -194,13 +194,15 @@ select:focus { border-color:var(--accent); outline:none; }
 /* SPOTIFY-STYLE QUEUE HEADER & SECTIONS */
 #queueHeaderBar {
   display:none;
-  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
   gap:10px;
   padding:12px 14px;
   margin-top:8px;
   border-radius:18px;
-  background:var(--card);
-  border:1px solid var(--line);
+  background:linear-gradient(135deg, rgba(var(--rgb),.15), rgba(124,77,255,.12));
+  border:1px solid rgba(var(--rgb),.35);
+  box-shadow:0 6px 20px rgba(0,0,0,.2);
 }
 #queueHeaderBar.show { display:flex; }
 
@@ -210,7 +212,7 @@ select:focus { border-color:var(--accent); outline:none; }
   text-transform:uppercase;
   letter-spacing:.8px;
   color:var(--accent);
-  margin:10px 4px 4px;
+  margin:12px 4px 4px;
 }
 
 #list {
@@ -263,9 +265,10 @@ body.noart .art { display:none; }
 .played-label { display:inline-block; color:#22c55e; font-size:10px; font-weight:800; margin-top:4px; }
 
 .acts { display:flex; gap:4px; justify-content:center; align-items:center; flex:none; }
-.acts .btn { width:33px; height:33px; padding:0; font-size:14px; }
+.acts .btn { width:31px; height:31px; padding:0; font-size:13px; }
 .fav { color:#ff4d6d; transition:transform 0.2s ease; }
 .fav:active { transform:scale(1.2); }
+.qbtn { color:var(--accent); font-weight:900; }
 
 /* BOTTOM PLAYER + LIVE LYRICS */
 #dock {
@@ -333,7 +336,7 @@ input[type=range] { accent-color:var(--accent); flex:1; width:100%; cursor:point
 .play { width:52px; height:52px; font-size:21px; transition:transform 0.2s ease, box-shadow 0.2s ease; }
 .play:hover { transform:scale(1.05); }
 
-/* FULL-SCREEN SYNCED LYRICS STUDIO + TAP-TO-SEEK + VERSION PICKER */
+/* FULL-SCREEN SYNCED LYRICS STUDIO */
 #lyricStudio {
   position:fixed;
   inset:0;
@@ -880,7 +883,7 @@ body.compact #rvdj-widget { bottom:calc(90px + env(safe-area-inset-bottom)); }
 </header>
 
 <!-- SPOTIFY-STYLE QUEUE BAR -->
-<div id="queueHeaderBar" style="display:none;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;margin-top:8px;border-radius:16px;background:var(--card);border:1px solid var(--line)">
+<div id="queueHeaderBar">
   <span class="sb" id="queueCountLabel" style="font-weight:800;color:var(--text)">0 songs in queue</span>
   <div class="row">
     <button type="button" class="btn pri" id="playQueueNowBtn" style="padding:6px 12px;font-size:12px">▶ Play Queue</button>
@@ -893,7 +896,7 @@ body.compact #rvdj-widget { bottom:calc(90px + env(safe-area-inset-bottom)); }
 <input type="file" id="files" accept="audio/*" multiple hidden>
 <audio id="au" preload="auto" playsinline webkit-playsinline></audio>
 
-<!-- FULL-SCREEN ADVANCED LYRICS STUDIO -->
+<!-- FULL-SCREEN ADVANCED LYRICS STUDIO + TAP-TO-SEEK + VERSION PICKER -->
 <div id="lyricStudio" aria-hidden="true">
   <div class="studio-glow"></div>
 
@@ -964,7 +967,7 @@ body.compact #rvdj-widget { bottom:calc(90px + env(safe-area-inset-bottom)); }
       </div>
     </div>
     <div id="rvdj-heard">Tap mic to speak</div>
-    <div id="rvdj-reply">Online: Advanced AI • Offline: Normal</div>
+    <div id="rvdj-reply">Online: Advanced AI (songs, moods, smart queue) • Offline: Normal</div>
   </div>
   <button type="button" id="rvdj-fab" title="Rishi Voice DJ" aria-label="Rishi Voice DJ">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1366,7 +1369,7 @@ const delRec = id => new Promise((res, rej) => {
   t.onerror = () => rej(t.error);
 });
 
-/* 5. SETTINGS */
+/* 5. SETTINGS (PURE ORIGINAL HARDWARE AUDIO) */
 const DEF = {
   theme: "system",
   accent: "#1d72fe",
@@ -1401,6 +1404,20 @@ const toHex = (r, g, b) => "#" + [r, g, b].map(v => (+v).toString(16).padStart(2
 const mq = matchMedia("(prefers-color-scheme: dark)");
 const baseVol = () => { au.volume = Math.max(0, Math.min(1, st.volume / 100)); };
 
+function updateNetworkModeBadge() {
+  const badge = $("rvdj-mode-badge");
+  if (!badge) return;
+  if (navigator.onLine) {
+    badge.textContent = "ADVANCED ONLINE";
+    badge.classList.remove("offline");
+  } else {
+    badge.textContent = "NORMAL OFFLINE";
+    badge.classList.add("offline");
+  }
+}
+window.addEventListener("online", updateNetworkModeBadge);
+window.addEventListener("offline", updateNetworkModeBadge);
+
 function apply() {
   const dark = st.theme === "system" ? mq.matches : st.theme === "dark";
   const R = document.documentElement;
@@ -1420,18 +1437,90 @@ function apply() {
   $("repBtn").textContent = st.repeat === "one" ? "🔂" : "🔁";
   $("list").classList.toggle("grid", st.view === "grid");
   $("viewBtn").textContent = st.view === "grid" ? "☰ List" : "▦ Grid";
+  $("rvdj-lang-toggle").textContent = st.voiceLang === "ta-IN" ? "தமிழ் / EN" : "EN / தமிழ்";
+  updateNetworkModeBadge();
 }
 mq.addEventListener("change", apply);
 function set(c) { st = { ...st, ...c }; save(); apply(); }
 
-/* SPOTIFY-STYLE QUEUE STATE */
+/* Smart Sleep Timer with Smooth Volume Fade-Out */
+let sleepEndTime = 0;
+let sleepEndOfTrack = false;
+let sleepInterval = null;
+
+function setSleepTimer(val) {
+  clearInterval(sleepInterval);
+  sleepEndTime = 0;
+  sleepEndOfTrack = false;
+  baseVol();
+
+  if (val === "0") {
+    $("sleepCountdown").textContent = "";
+    return;
+  }
+  if (val === "track") {
+    sleepEndOfTrack = true;
+    $("sleepCountdown").textContent = "(After this song)";
+    return;
+  }
+  const mins = Number(val);
+  sleepEndTime = Date.now() + mins * 60000;
+  sleepInterval = setInterval(() => {
+    const rem = sleepEndTime - Date.now();
+    if (rem <= 0) {
+      clearInterval(sleepInterval);
+      sleepEndTime = 0;
+      $("sleepTimerSelect").value = "0";
+      $("sleepCountdown").textContent = "";
+      pause();
+      baseVol();
+      return;
+    }
+    const secLeft = Math.ceil(rem / 1000);
+    const m = Math.floor(secLeft / 60);
+    const s = String(secLeft % 60).padStart(2, "0");
+    $("sleepCountdown").textContent = `(${m}:${s} left)`;
+
+    if (secLeft <= 15 && !au.paused) {
+      au.volume = Math.max(0.02, (st.volume / 100) * (secLeft / 15));
+    }
+  }, 1000);
+}
+$("sleepTimerSelect").onchange = e => setSleepTimer(e.target.value);
+
+/* Shake-to-Skip Accelerometer Listener */
+let lastShakeTime = 0;
+window.addEventListener("devicemotion", e => {
+  if (!st.shakeSkip || au.paused) return;
+  const acc = e.accelerationIncludingGravity;
+  if (!acc) return;
+  const force = Math.sqrt((acc.x || 0) ** 2 + (acc.y || 0) ** 2 + (acc.z || 0) ** 2);
+  if (force > 24 && Date.now() - lastShakeTime > 1800) {
+    lastShakeTime = Date.now();
+    go(1);
+  }
+});
+
+/* 6. DAILY PLAY STATUS & SPOTIFY-STYLE QUEUE */
+const DAILY_KEY = "rishi_played_today_v2";
+function localDate() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function dailyData() {
+  let d = jget(DAILY_KEY, { date: localDate(), ids: [] });
+  if (!d || d.date !== localDate()) { d = { date: localDate(), ids: [] }; jset(DAILY_KEY, d); }
+  return d;
+}
+const hasPlayedToday = id => dailyData().ids.includes(id);
+
 let tracks = [];
 let cur = -1;
 let url = null;
 let tab = "all";
 let shown = 0;
 let view = [];
-let manualQueue = jget("rishi_manual_queue_v1", []); // Spotify-style queue (array of track IDs)
+let manualQueue = jget("rishi_manual_queue_v1", []); // Spotify-style manual queue (IDs)
 let smartQueue = [];
 let favs = jget("rishi_favs", []);
 let plays = jget("rishi_plays", {});
@@ -1445,10 +1534,9 @@ function saveManualQueue() {
   updateQueueUI();
 }
 
-function addToManualQueue(id, playNext = false) {
+function addToManualQueue(id) {
   if (!id) return;
-  if (playNext) manualQueue.unshift(id);
-  else manualQueue.push(id);
+  manualQueue.push(id);
   saveManualQueue();
 }
 
@@ -1466,13 +1554,12 @@ function clearManualQueue() {
 }
 
 function updateQueueUI() {
-  const totalQ = manualQueue.length + smartQueue.length;
   const qTab = document.querySelector('[data-t="queue"]');
-  if (qTab) qTab.textContent = `🧾 Queue (${totalQ})`;
+  if (qTab) qTab.textContent = `🧾 Queue (${manualQueue.length})`;
   const bar = $("queueHeaderBar");
   if (bar) {
-    bar.style.display = tab === "queue" ? "flex" : "none";
-    $("queueCountLabel").textContent = `${manualQueue.length} song(s) in queue`;
+    bar.classList.toggle("show", tab === "queue");
+    $("queueCountLabel").textContent = `${manualQueue.length} song${manualQueue.length === 1 ? "" : "s"} in queue`;
   }
 }
 
@@ -1485,24 +1572,10 @@ $("playQueueNowBtn").onclick = async () => {
     if (idx >= 0 && await load(idx)) await play();
   } else if (smartQueue.length) {
     const idx = smartQueue.shift();
-    updateQueueUI();
     if (idx >= 0 && await load(idx)) await play();
   }
   if (tab === "queue") render();
 };
-
-/* 6. DAILY PLAY STATUS */
-const DAILY_KEY = "rishi_played_today_v2";
-function localDate() {
-  const d = new Date();
-  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-}
-function dailyData() {
-  let d = jget(DAILY_KEY, { date: localDate(), ids: [] });
-  if (!d || d.date !== localDate()) { d = { date: localDate(), ids: [] }; jset(DAILY_KEY, d); }
-  return d;
-}
-const hasPlayedToday = id => dailyData().ids.includes(id);
 
 let refreshTimer = null;
 function scheduleRefresh() {
@@ -1523,7 +1596,7 @@ $("resetPlayedTodayBtn").onclick = () => {
   alert("All 'Played Today' badges have been reset.");
 };
 
-/* 7. LYRICS STUDIO */
+/* 7. ADVANCED SYNCED LYRICS ENGINE */
 const added = t => +(/^track_(\d+)_/.exec(t.id) || [0, 0])[1];
 const fmt = s => !isFinite(s) || s < 0 ? "0:00" : Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 
@@ -1564,7 +1637,7 @@ function renderStudioLyrics(t, lines, activeIdx, rebuildAll) {
   if (!t) {
     studioTitle.textContent = "No track playing";
     studioSub.textContent = "Select a song to view synced lyrics";
-    studioScroll.innerHTML = '<div class="studio-empty">Select a song to view synced lyrics.</div>';
+    studioScroll.innerHTML = '<div class="studio-empty">Select a song from your library to view synced lyrics.</div>';
     return;
   }
 
@@ -1725,6 +1798,117 @@ function clearCurrentLyrics() {
 $("clearLyricsBtn").onclick = clearCurrentLyrics;
 $("studioClearBtn").onclick = clearCurrentLyrics;
 
+function waitForTrackDuration(timeoutMs = 2500) {
+  if (isFinite(au.duration) && au.duration > 0) return Promise.resolve(au.duration);
+  return new Promise(resolve => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      au.removeEventListener("loadedmetadata", finish);
+      resolve(isFinite(au.duration) && au.duration > 0 ? au.duration : 0);
+    };
+    au.addEventListener("loadedmetadata", finish, { once: true });
+    setTimeout(finish, timeoutMs);
+  });
+}
+
+function scoreLyricCandidate(cand, targetTitle, targetArtist, trackDur) {
+  if (!cand || (!cand.syncedLyrics && !cand.plainLyrics)) return -1;
+  const candTitle = cand.trackName || cand.name || "";
+  const candArtist = cand.artistName || "";
+  const candAlbum = cand.albumName || "";
+
+  const tNorm = normSearch(targetTitle);
+  const cNorm = normSearch(candTitle);
+  const tSkel = skeleton(targetTitle);
+  const cSkel = skeleton(candTitle);
+
+  let score = 0;
+  if (cNorm && tNorm) {
+    if (cNorm === tNorm) score += 120;
+    else if (cNorm.includes(tNorm) || tNorm.includes(cNorm)) score += 75;
+    else if (cSkel && tSkel && (cSkel === tSkel || cSkel.includes(tSkel) || tSkel.includes(cSkel))) score += 60;
+    else score -= 80;
+  }
+
+  if (targetArtist) {
+    const aNorm = normSearch(targetArtist);
+    const caNorm = normSearch(candArtist + " " + candAlbum);
+    const aSkel = skeleton(targetArtist);
+    const caSkel = skeleton(candArtist + " " + candAlbum);
+    if (aNorm && caNorm.includes(aNorm)) score += 65;
+    else if (aSkel && caSkel.includes(aSkel)) score += 50;
+  }
+
+  if (trackDur > 0 && cand.duration > 0) {
+    const diff = Math.abs(cand.duration - trackDur);
+    if (diff <= 2) score += 90;
+    else if (diff <= 5) score += 65;
+    else if (diff <= 10) score += 25;
+    else if (diff > 20) score -= 75;
+  }
+
+  if (cand.syncedLyrics) score += 35;
+  return score;
+}
+
+async function queryLrclibCandidates(track, customQuery = "", explicitDur = null) {
+  const rawTitle = cleanDisplay(track.title);
+  const phoneticTitle = tamilToEnglishPhonetic(rawTitle);
+  const artistClean = track.director && track.director !== "UNKNOWN DIRECTOR" ? cleanDisplay(track.director) : "";
+  const trackDur = explicitDur !== null ? explicitDur : await waitForTrackDuration();
+
+  const candidateMap = new Map();
+  const addItems = arr => {
+    if (!Array.isArray(arr)) return;
+    for (const item of arr) {
+      if (item && (item.syncedLyrics || item.plainLyrics)) {
+        candidateMap.set(item.id || `${item.trackName}_${item.artistName}_${item.duration}`, item);
+      }
+    }
+  };
+
+  if (customQuery) {
+    const r = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(customQuery)}`, { mode: "cors" });
+    if (r.ok) addItems(await r.json());
+  } else {
+    if (artistClean && trackDur > 0) {
+      try {
+        const u = `https://lrclib.net/api/get?track_name=${encodeURIComponent(rawTitle)}&artist_name=${encodeURIComponent(artistClean)}&duration=${Math.round(trackDur)}`;
+        const gr = await fetch(u, { mode: "cors" });
+        if (gr.ok) {
+          const exact = await gr.json();
+          if (exact && (exact.syncedLyrics || exact.plainLyrics)) addItems([exact]);
+        }
+      } catch (_) {}
+    }
+
+    const searchQueries = new Set();
+    if (artistClean) searchQueries.add(`${rawTitle} ${artistClean}`);
+    searchQueries.add(rawTitle);
+    if (phoneticTitle.toLowerCase() !== rawTitle.toLowerCase()) {
+      searchQueries.add(phoneticTitle);
+      if (artistClean) searchQueries.add(`${phoneticTitle} ${tamilToEnglishPhonetic(artistClean)}`);
+    }
+
+    for (const qStr of searchQueries) {
+      try {
+        const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(qStr)}`, { mode: "cors" });
+        if (res.ok) addItems(await res.json());
+      } catch (_) {}
+      const earlyBest = [...candidateMap.values()].map(c => ({
+        c, s: scoreLyricCandidate(c, rawTitle, artistClean, trackDur)
+      })).sort((a, b) => b.s - a.s)[0];
+      if (earlyBest && earlyBest.s >= 180) break;
+    }
+  }
+
+  return [...candidateMap.values()]
+    .map(c => ({ item: c, score: scoreLyricCandidate(c, customQuery || rawTitle, artistClean, trackDur) }))
+    .sort((a, b) => b.score - a.score);
+}
+
 async function fetchLyricsAutomatically(track, force = false) {
   if (!track) return;
   if (!force && !st.autoLyrics) return;
@@ -1749,28 +1933,62 @@ async function fetchLyricsAutomatically(track, force = false) {
   $("settingsLiveLyric").textContent = `🔍 Matching exact lyrics & duration for "${titleClean}"...`;
 
   try {
-    const qStr = `${titleClean} ${track.director !== "UNKNOWN DIRECTOR" ? cleanDisplay(track.director) : ""}`.trim();
-    const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(qStr)}`, { mode: "cors" });
-    if (res.ok) {
-      const items = await res.json();
-      const best = items.find(x => x.syncedLyrics || x.plainLyrics);
-      if (best) {
-        lyricsMap[track.id] = best.syncedLyrics || best.plainLyrics;
-        jset("rishi_lyrics_v1", lyricsMap);
-        lastActiveLyricIdx = -1;
-        lastRenderedTrackId = null;
-        updateSyncedLyrics(true);
-        return;
-      }
+    const ranked = await queryLrclibCandidates(track);
+    const best = ranked[0];
+
+    if (best && best.score >= 55) {
+      lyricsMap[track.id] = best.item.syncedLyrics || best.item.plainLyrics;
+      jset("rishi_lyrics_v1", lyricsMap);
+      lastActiveLyricIdx = -1;
+      lastRenderedTrackId = null;
+      updateSyncedLyrics(true);
+      return;
     }
-    $("settingsLiveLyric").textContent = "No exact match found";
+
+    $("settingsLiveLyric").textContent = "No exact duration match — tap '🎯 Versions' to pick manually";
+    $("liveLyricTxt").textContent = `♪ ${titleClean} (Tap LYRICS ⤢ → 🎯 Versions)`;
     renderStudioLyrics(track, [], -1, true);
   } catch (_) {
+    $("liveLyricTxt").textContent = `♪ ${titleClean} — ${cleanDisplay(track.director)}`;
+    $("settingsLiveLyric").textContent = "Server unreachable — tap '📂 .lrc' for offline lyrics";
     renderStudioLyrics(track, [], -1, true);
   }
 }
 
+let bulkSyncing = false;
+$("syncAllLyricsBtn").onclick = async () => {
+  if (bulkSyncing) return;
+  if (!navigator.onLine) return alert("Connect to the internet once to download lyrics for offline use.");
+  const missing = tracks.filter(t => !lyricsMap[t.id]);
+  if (!missing.length) return alert("All songs in your library already have lyrics saved offline!");
+
+  bulkSyncing = true;
+  const btn = $("syncAllLyricsBtn");
+  let syncedCount = 0;
+
+  for (let i = 0; i < missing.length; i++) {
+    const t = missing[i];
+    btn.textContent = `Syncing ${i + 1}/${missing.length}...`;
+    try {
+      const ranked = await queryLrclibCandidates(t, "", 0);
+      const best = ranked[0];
+      if (best && best.score >= 55) {
+        lyricsMap[t.id] = best.item.syncedLyrics || best.item.plainLyrics;
+        syncedCount++;
+      }
+    } catch (_) {}
+    await new Promise(r => setTimeout(r, 180));
+  }
+
+  jset("rishi_lyrics_v1", lyricsMap);
+  bulkSyncing = false;
+  btn.textContent = "⚡ Sync All Offline";
+  updateSyncedLyrics(true);
+  alert(`Offline lyrics sync complete! Saved lyrics for ${syncedCount} new song(s).`);
+};
+
 let pickerCandidates = [];
+
 async function openLyricVersionPicker(customQuery = "") {
   const t = tracks[cur];
   if (!t) return alert("Play or select a song first.");
@@ -1781,32 +1999,30 @@ async function openLyricVersionPicker(customQuery = "") {
   $("pickerResults").innerHTML = "";
 
   try {
-    const q = customQuery || cleanDisplay(t.title);
-    const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`, { mode: "cors" });
-    if (res.ok) {
-      pickerCandidates = await res.json();
-      if (!pickerCandidates.length) {
-        $("pickerStatus").textContent = "No lyrics found.";
-        return;
-      }
-      $("pickerStatus").textContent = `Found ${pickerCandidates.length} version(s). Tap one to apply:`;
-      $("pickerResults").innerHTML = pickerCandidates.map((c, idx) => {
-        const badge = c.syncedLyrics ? "⏱️ SYNCED" : "📄 PLAIN";
-        const firstLine = parseLyrics(c.syncedLyrics || c.plainLyrics)[0]?.text || "";
-        return `
-          <div class="lyric-cand" data-pidx="${idx}">
-            <div class="lyric-cand-top">
-              <span>${esc(c.trackName || c.name || "Untitled")}</span>
-              <span style="color:var(--accent);font-size:11px">${badge} • ${fmt(c.duration)}</span>
-            </div>
-            <div class="lyric-cand-sub">${esc(c.artistName || "Unknown Artist")}</div>
-            <div class="lyric-cand-snippet">♪ ${esc(firstLine)}</div>
-          </div>
-        `;
-      }).join("");
+    const ranked = await queryLrclibCandidates(t, customQuery);
+    pickerCandidates = ranked.map(x => x.item);
+    if (!pickerCandidates.length) {
+      $("pickerStatus").textContent = "No lyrics found. Try editing the search box above (e.g., song + movie name).";
+      return;
     }
+    const trackDur = isFinite(au.duration) && au.duration > 0 ? fmt(au.duration) : "—";
+    $("pickerStatus").textContent = `Your audio length: ${trackDur} • Tap a version below to apply:`;
+    $("pickerResults").innerHTML = pickerCandidates.map((c, idx) => {
+      const badge = c.syncedLyrics ? "⏱️ SYNCED" : "📄 PLAIN";
+      const firstLine = parseLyrics(c.syncedLyrics || c.plainLyrics)[0]?.text || "";
+      return `
+        <div class="lyric-cand" data-pidx="${idx}">
+          <div class="lyric-cand-top">
+            <span>${esc(c.trackName || c.name || "Untitled")}</span>
+            <span style="color:var(--accent);font-size:11px">${badge} • ${fmt(c.duration)}</span>
+          </div>
+          <div class="lyric-cand-sub">${esc(c.artistName || "Unknown Artist")}${c.albumName ? " • " + esc(c.albumName) : ""}</div>
+          <div class="lyric-cand-snippet">♪ ${esc(firstLine)}</div>
+        </div>
+      `;
+    }).join("");
   } catch (_) {
-    $("pickerStatus").textContent = "Internet connection required.";
+    $("pickerStatus").textContent = "Internet connection required to search lyric versions.";
   }
 }
 
@@ -1864,7 +2080,7 @@ function compute() {
 
   if (tab === "queue") {
     view = manualQueue
-      .map((id, qPos) => ({ idx: tracks.findIndex(t => t.id === id), qPos, section: "manual" }))
+      .map((id, qPos) => ({ idx: tracks.findIndex(t => t.id === id), qPos }))
       .filter(item => item.idx >= 0);
     return;
   }
@@ -1902,7 +2118,6 @@ function card(entry) {
   const pl = on && !au.paused;
   const f = favs.includes(t.id);
   const played = hasPlayedToday(t.id);
-
   return `
     <div class="tc ${on ? "active" : ""} ${played ? "played" : ""}">
       <div class="art">${isQueueTab ? "#" + (qPos + 1) : "♬"}</div>
@@ -1914,7 +2129,7 @@ function card(entry) {
       <div class="acts">
         ${isQueueTab
           ? `<button class="btn" data-a="qdel" data-qpos="${qPos}" title="Remove from Queue">✕</button>`
-          : `<button class="btn" data-a="qadd" data-id="${t.id}" title="Add to Queue">➕</button>`
+          : `<button class="btn qbtn" data-a="qadd" data-id="${t.id}" title="Add to Queue">➕</button>`
         }
         <button class="btn fav" data-a="fav" data-id="${t.id}">${f ? "♥" : "♡"}</button>
         <button class="btn" data-a="edit" data-id="${t.id}">✎</button>
@@ -1948,7 +2163,7 @@ function renderSpotifyQueueView() {
 
   html += `<div class="queue-section-title">Next in Queue (${manualQueue.length})</div>`;
   if (!view.length) {
-    html += `<div class="empty" style="padding:20px 0">Your queue is empty.<br>Tap <b>➕</b> on any song card to add it to your queue.</div>`;
+    html += `<div class="empty" style="padding:24px 0">Your queue is empty.<br>Tap <b>➕</b> on any song card near ♥ to add it to your queue.</div>`;
   } else {
     html += view.map(card).join("");
   }
@@ -1999,6 +2214,10 @@ function refresh() {
   scrollTo(0, y);
 }
 
+addEventListener("scroll", () => {
+  if (tab !== "queue" && innerHeight + scrollY >= document.body.offsetHeight - 500 && shown < view.length) more();
+});
+
 function dirs() {
   const c = $("dir").value || "ALL";
   const d = [...new Set(tracks.map(t => t.director))].filter(Boolean).sort();
@@ -2006,7 +2225,6 @@ function dirs() {
   $("dir").value = d.includes(c) ? c : "ALL";
 }
 
-/* TABS WITH QUEUE BESIDE FAVOURITES */
 $("tabs").innerHTML = [
   ["all", "All"],
   ["recent", "🕘 Recent"],
@@ -2020,49 +2238,192 @@ $("tabs").onclick = e => {
   if (!b) return;
   tab = b.dataset.t;
   [...$("tabs").children].forEach(x => x.classList.toggle("on", x === b));
-  render();
+  const listEl = $("list");
+  listEl.style.opacity = "0";
+  listEl.style.transform = "translateY(6px)";
+  setTimeout(() => {
+    render();
+    listEl.style.opacity = "1";
+    listEl.style.transform = "translateY(0)";
+  }, 150);
 };
 
 $("q").oninput = render;
 $("dir").onchange = render;
-$("viewBtn").onclick = () => { set({ view: st.view === "grid" ? "list" : "grid" }); render(); };
+$("viewBtn").onclick = () => {
+  const newView = st.view === "grid" ? "list" : "grid";
+  set({ view: newView });
+  const listEl = $("list");
+  listEl.style.opacity = "0";
+  listEl.style.transform = "scale(0.98)";
+  setTimeout(() => {
+    render();
+    listEl.style.opacity = "1";
+    listEl.style.transform = "scale(1)";
+  }, 150);
+};
 
-/* 9. PLAYBACK ENGINE (SPOTIFY QUEUE PRIORITY) */
+/* 9. PLAYBACK ENGINE (SPOTIFY QUEUE PRIORITY + ZERO-DELAY AIRPODS) */
+let pre = null;
+let wakeLock = null;
 let userPaused = true;
-let busy = false;
+let mediaArtDataUrl = null;
+let resumeTimer = null;
+let resumeTries = 0;
+let ignorePauseUntil = 0;
 
-function pickNext(dir = 1) {
+function setMediaState(state) {
+  if ("mediaSession" in navigator) {
+    try { navigator.mediaSession.playbackState = state; } catch (_) {}
+  }
+}
+
+function cancelResume() {
+  clearTimeout(resumeTimer);
+  resumeTimer = null;
+  resumeTries = 0;
+}
+
+function scheduleResume() {
+  if (!st.autoResume || userPaused || au.ended || busy || cur < 0) return;
+  if (resumeTimer) return;
+  const delays = [0, 300, 900, 2000, 4000, 8000, 15000];
+  const attempt = () => {
+    resumeTimer = null;
+    if (userPaused || !au.paused || au.ended || cur < 0) { resumeTries = 0; return; }
+    const p = au.play();
+    if (p && p.catch) p.catch(() => {});
+    resumeTries++;
+    if (resumeTries < delays.length) {
+      resumeTimer = setTimeout(attempt, delays[resumeTries]);
+    } else {
+      resumeTries = 0;
+    }
+  };
+  resumeTimer = setTimeout(attempt, delays[0]);
+}
+
+function fastPlay() {
+  userPaused = false;
+  cancelResume();
+  if (cur < 0 || !au.currentSrc) { play(); return; }
+  setMediaState("playing");
+  const p = au.play();
+  if (p && p.catch) p.catch(() => setMediaState(au.paused ? "paused" : "playing"));
+  requestWakeLock();
+}
+
+function fastPause() {
+  userPaused = true;
+  cancelResume();
+  setMediaState("paused");
+  au.pause();
+  releaseWakeLock();
+}
+
+fetch("./icon-512.png")
+  .then(r => r.ok ? r.blob() : null)
+  .then(blob => {
+    if (!blob) return;
+    const fr = new FileReader();
+    fr.onload = () => { mediaArtDataUrl = fr.result; };
+    fr.readAsDataURL(blob);
+  })
+  .catch(() => {});
+
+async function requestWakeLock() {
+  try {
+    if ("wakeLock" in navigator && !wakeLock) {
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => { wakeLock = null; });
+    }
+  } catch (_) {}
+}
+
+function releaseWakeLock() {
+  if (wakeLock) {
+    try { wakeLock.release(); } catch (_) {}
+    wakeLock = null;
+  }
+}
+
+function syncMediaPosition() {
+  if (!("mediaSession" in navigator)) return;
+  try {
+    navigator.mediaSession.playbackState = au.paused ? "paused" : "playing";
+    if (isFinite(au.duration) && au.duration > 0) {
+      navigator.mediaSession.setPositionState({
+        duration: au.duration,
+        playbackRate: au.playbackRate || 1,
+        position: Math.max(0, Math.min(au.currentTime || 0, au.duration))
+      });
+    }
+  } catch (_) {}
+}
+
+let shuffleNext = null;
+
+function pickNext(dir = 1, peek = false) {
   if (dir === 1 && manualQueue.length) {
-    const nextId = manualQueue.shift();
-    saveManualQueue();
+    const nextId = peek ? manualQueue[0] : manualQueue.shift();
+    if (!peek) saveManualQueue();
     const idx = tracks.findIndex(t => t.id === nextId);
     if (idx >= 0) return idx;
   }
   if (dir === 1 && smartQueue.length) {
-    const nextIdx = smartQueue.shift();
-    updateQueueUI();
+    const nextIdx = peek ? smartQueue[0] : smartQueue.shift();
     if (nextIdx >= 0 && nextIdx < tracks.length) return nextIdx;
   }
   if (!tracks.length) return -1;
-  const base = tracks.map((_, i) => i);
-  if (st.shuffle) {
-    const c = base.filter(i => i !== cur);
-    return c.length ? c[Math.random() * c.length | 0] : base[0];
+  if (!view.length || tab === "queue") {
+    const allIdx = tracks.map((_, i) => i);
+    const p = allIdx.indexOf(cur);
+    return allIdx[(Math.max(0, p) + dir + allIdx.length) % allIdx.length];
   }
-  if (cur < 0) return base[0];
-  const n = cur + dir;
-  return base[(n + base.length) % base.length];
+  const base = view.length ? view : tracks.map((t, i) => i);
+  let pool = base.filter(i => !hasPlayedToday(tracks[i].id) && !(peek && i === cur));
+  if (!pool.length) {
+    if (!peek) jset(DAILY_KEY, { date: localDate(), ids: [] });
+    pool = base.filter(i => base.length === 1 || i !== cur);
+  }
+  if (!pool.length) return -1;
+  if (st.shuffle) {
+    if (dir === 1 && shuffleNext !== null && pool.includes(shuffleNext) && shuffleNext !== cur) {
+      const planned = shuffleNext;
+      if (!peek) shuffleNext = null;
+      return planned;
+    }
+    const c = pool.filter(i => i !== cur);
+    const n = c.length ? c[Math.random() * c.length | 0] : pool[0];
+    if (peek && dir === 1) shuffleNext = n;
+    return n;
+  }
+  const p = pool.indexOf(cur);
+  if (p < 0) return pool[0];
+  const n = p + dir;
+  if (n >= 0 && n < pool.length) return pool[n];
+  return pool[(n + pool.length) % pool.length];
 }
 
-async function load(i) {
+async function load(i, preUrl) {
   if (i < 0 || i >= tracks.length) return false;
   const t = tracks[i];
-  const r = await getRec(t.id);
-  if (!r || !r.blob) return false;
+  let u = preUrl;
+  if (!u) {
+    const r = await getRec(t.id);
+    if (!r || !r.blob) return false;
+    u = URL.createObjectURL(r.blob);
+  }
+
+  ignorePauseUntil = Date.now() + 400;
+  const visibleNow = document.visibilityState === "visible";
+  if (visibleNow) au.pause();
   if (url) URL.revokeObjectURL(url);
-  url = URL.createObjectURL(r.blob);
+  url = u;
   cur = i;
-  au.src = url;
+  au.src = u;
+  if (visibleNow) au.load();
+  au.preservesPitch = true;
   au.playbackRate = +st.speed || 1;
   baseVol();
 
@@ -2070,26 +2431,46 @@ async function load(i) {
   $("dS").textContent = t.director;
   $("bar").value = 0;
   $("studioBar").value = 0;
+  if (pre && pre.url !== u) URL.revokeObjectURL(pre.url);
+  pre = null;
   lastRenderedTrackId = null;
-
+  media(t);
   fetchLyricsAutomatically(t);
   return true;
 }
 
 async function play() {
   userPaused = false;
+  cancelResume();
   if (cur < 0 && tracks.length) {
-    const first = manualQueue.length ? tracks.findIndex(t => t.id === manualQueue.shift()) : 0;
-    saveManualQueue();
-    if (!await load(Math.max(0, first))) return;
+    if (manualQueue.length) {
+      const nextId = manualQueue.shift();
+      saveManualQueue();
+      const idx = tracks.findIndex(t => t.id === nextId);
+      if (idx >= 0 && await load(idx)) { /* loaded */ }
+    } else {
+      compute();
+      const i = (tab === "queue" ? 0 : view.find(i => !hasPlayedToday(tracks[i].id))) ?? 0;
+      if (!await load(i)) return;
+    }
   }
-  try { await au.play(); } catch (_) {}
+  try {
+    await au.play();
+    if (tracks[cur]) media(tracks[cur]);
+    syncMediaPosition();
+    requestWakeLock();
+  } catch (e) {
+    console.error(e);
+  }
   syncIcons();
 }
 
 function pause() {
   userPaused = true;
+  cancelResume();
+  setMediaState("paused");
   au.pause();
+  releaseWakeLock();
   syncIcons();
 }
 
@@ -2097,10 +2478,13 @@ function syncIcons() {
   const icon = au.paused ? "▶" : "❚❚";
   $("play").textContent = icon;
   $("studioPlay").textContent = icon;
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.playbackState = au.paused ? "paused" : "playing";
+  }
   scheduleRefresh();
 }
 
-function countPlay() {
+function count() {
   const id = tracks[cur]?.id;
   if (!id) return;
   plays[id] = (plays[id] || 0) + 1;
@@ -2109,15 +2493,70 @@ function countPlay() {
   jset("rishi_recent", recent);
 }
 
+let busy = false;
 async function go(dir = 1) {
   if (busy) return;
   busy = true;
   try {
     const n = pickNext(dir);
-    if (n >= 0 && await load(n)) await play();
+    if (n < 0) {
+      pause();
+      $("dT").textContent = "All songs played today";
+      $("dS").textContent = "Choose a song manually to play it again.";
+      return;
+    }
+    if (await load(n, pre && pre.idx === n ? pre.url : null)) await play();
   } finally {
     busy = false;
   }
+}
+
+let preloading = false;
+let preloadedForUrl = null;
+
+async function preloadNext() {
+  if (preloading || !tracks.length) return;
+  try {
+    const n = pickNext(1, true);
+    if (n < 0 || n === cur) return;
+    if (pre && pre.idx === n && pre.id === tracks[n].id) return;
+    preloading = true;
+    const t = tracks[n];
+    const r = await getRec(t.id);
+    preloading = false;
+    if (!r || !r.blob) return;
+    if (pre) URL.revokeObjectURL(pre.url);
+    pre = { idx: n, id: t.id, url: URL.createObjectURL(r.blob) };
+  } catch (_) {
+    preloading = false;
+  }
+}
+
+function fastSwitch(n) {
+  const t = tracks[n];
+  const u = pre.url;
+  const oldUrl = url;
+  userPaused = false;
+  cancelResume();
+  ignorePauseUntil = Date.now() + 400;
+  pre = null;
+  url = u;
+  cur = n;
+  au.src = u;
+  au.preservesPitch = true;
+  au.playbackRate = +st.speed || 1;
+  baseVol();
+  const p = au.play();
+  if (p && p.catch) p.catch(() => scheduleResume());
+  if (oldUrl && oldUrl !== u) URL.revokeObjectURL(oldUrl);
+  setMediaState("playing");
+  $("dT").textContent = t.title;
+  $("dS").textContent = t.director;
+  $("bar").value = 0;
+  $("studioBar").value = 0;
+  lastRenderedTrackId = null;
+  media(t);
+  fetchLyricsAutomatically(t);
 }
 
 function prevTrack() {
@@ -2125,36 +2564,170 @@ function prevTrack() {
   go(-1);
 }
 
-au.onplay = () => { if (au.currentTime < 3) countPlay(); syncIcons(); };
-au.onpause = syncIcons;
-au.onended = () => {
-  const finished = tracks[cur];
-  markPlayedToday(finished?.id);
-  if (!st.autoplay) return;
-  if (st.repeat === "one" && finished) { au.currentTime = 0; au.play(); return; }
-  go(1);
+let lastSave = 0;
+let ended = false;
+
+au.onplay = () => {
+  ended = false;
+  userPaused = false;
+  if (au.currentTime < 3) count();
+  syncMediaPosition();
+  syncIcons();
 };
+au.onplaying = () => {
+  cancelResume();
+  setMediaState("playing");
+  syncMediaPosition();
+  if (preloadedForUrl !== url) {
+    preloadedForUrl = url;
+    setTimeout(preloadNext, 600);
+  }
+};
+au.onloadedmetadata = syncMediaPosition;
+au.onpause = () => {
+  syncIcons();
+  if (!userPaused && !au.ended && Date.now() > ignorePauseUntil) scheduleResume();
+};
+au.onended = () => {
+  if (ended) return;
+  ended = true;
+  const finished = tracks[cur];
+
+  if (sleepEndOfTrack) {
+    markPlayedToday(finished?.id);
+    sleepEndOfTrack = false;
+    $("sleepTimerSelect").value = "0";
+    $("sleepCountdown").textContent = "";
+    userPaused = true;
+    releaseWakeLock();
+    syncIcons();
+    return;
+  }
+
+  if (!st.autoplay) {
+    markPlayedToday(finished?.id);
+    userPaused = true;
+    releaseWakeLock();
+    syncIcons();
+    return;
+  }
+
+  if (st.repeat === "one" && finished) {
+    au.currentTime = 0;
+    const rp = au.play();
+    if (rp && rp.catch) rp.catch(() => scheduleResume());
+    return;
+  }
+
+  markPlayedToday(finished?.id);
+  setMediaState("playing");
+  const n = pickNext(1);
+  if (n >= 0 && pre && pre.idx === n && pre.id === tracks[n].id) {
+    fastSwitch(n);
+  } else {
+    go(1);
+  }
+};
+au.onerror = () => { if (!busy && tracks[cur]) go(1); };
+
 au.ontimeupdate = () => {
-  if (!au.duration) return;
-  const pct = (au.currentTime / au.duration) * 100;
+  const d = au.duration;
+  const t = au.currentTime;
+  if (!d) return;
+  const pct = t / d * 100;
   $("bar").value = pct;
   $("studioBar").value = pct;
-  $("cur").textContent = fmt(au.currentTime);
-  $("dur").textContent = fmt(au.duration);
-  $("studioCur").textContent = fmt(au.currentTime);
-  $("studioDur").textContent = fmt(au.duration);
+  $("cur").textContent = fmt(t);
+  $("dur").textContent = fmt(d);
+  $("studioCur").textContent = fmt(t);
+  $("studioDur").textContent = fmt(d);
   updateSyncedLyrics();
+
+  if (st.remember && Date.now() - lastSave > 3000) {
+    lastSave = Date.now();
+    jset("rishi_pos", { id: tracks[cur]?.id, t });
+  }
 };
 
-$("bar").oninput = () => { if (au.duration) au.currentTime = ($("bar").value / 100) * au.duration; };
+$("bar").oninput = () => {
+  if (au.duration) {
+    au.currentTime = $("bar").value / 100 * au.duration;
+    syncMediaPosition();
+    updateSyncedLyrics(true);
+  }
+};
+
 $("play").onclick = () => au.paused ? play() : pause();
 $("prev").onclick = prevTrack;
 $("next").onclick = () => go(1);
 $("shufBtn").onclick = () => { set({ shuffle: !st.shuffle }); sync(); };
-$("repBtn").onclick = () => { set({ repeat: { off: "all", all: "one", one: "off" }[st.repeat] }); sync(); };
+$("repBtn").onclick = () => {
+  set({ repeat: { off: "all", all: "one", one: "off" }[st.repeat] });
+  sync();
+};
 
-/* CARD ACTIONS */
+function media(t) {
+  if (!("mediaSession" in navigator)) return;
+  const icon192 = mediaArtDataUrl || new URL("./icon-192.png", location.href).href;
+  const icon512 = mediaArtDataUrl || new URL("./icon-512.png", location.href).href;
+
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: t.title,
+    artist: t.director,
+    album: "Rishi Music",
+    artwork: [
+      { src: icon192, sizes: "192x192", type: "image/png" },
+      { src: icon512, sizes: "512x512", type: "image/png" }
+    ]
+  });
+
+  registerMediaHandlers();
+}
+
+let lastMediaAct = 0;
+const mediaLogLines = [];
+
+function logMedia(text) {
+  const d = new Date();
+  const ts = d.toLocaleTimeString([], { hour12: false }) + "." + String(d.getMilliseconds()).padStart(3, "0");
+  mediaLogLines.unshift(`${ts}  ${text}  [audio ${au.paused ? "paused" : "playing"}]`);
+  if (mediaLogLines.length > 8) mediaLogLines.length = 8;
+  const el = $("mediaLog");
+  if (el) el.textContent = mediaLogLines.join("\n");
+}
+
+function mediaGate(action) {
+  const now = Date.now();
+  const duplicate = now - lastMediaAct < 450;
+  logMedia(action + (duplicate ? "  (ignored: same press)" : ""));
+  if (duplicate) return false;
+  lastMediaAct = now;
+  return true;
+}
+
+function registerMediaHandlers() {
+  if (!("mediaSession" in navigator)) return;
+  const handlers = {
+    play: () => { if (mediaGate("play")) fastPlay(); },
+    pause: () => { if (mediaGate("pause")) fastPause(); },
+    stop: () => { if (mediaGate("stop")) fastPause(); },
+    nexttrack: () => { logMedia("next"); userPaused = false; cancelResume(); go(1); },
+    previoustrack: () => { logMedia("previous"); userPaused = false; cancelResume(); prevTrack(); },
+    seekto: e => {
+      if (e.seekTime != null && isFinite(e.seekTime)) {
+        au.currentTime = e.seekTime;
+        syncMediaPosition();
+      }
+    }
+  };
+  for (const action in handlers) {
+    try { navigator.mediaSession.setActionHandler(action, handlers[action]); } catch (_) {}
+  }
+}
+
+/* 10. CARD ACTIONS, IMPORT & DUPLICATE CLEANER */
 let editingId = null;
+
 $("list").onclick = async e => {
   const b = e.target.closest("[data-a]");
   if (!b) return;
@@ -2169,7 +2742,8 @@ $("list").onclick = async e => {
     addToManualQueue(id);
     const t = tracks.find(x => x.id === id);
     if (t) {
-      alert(`Added "${cleanDisplay(t.title)}" to queue!`);
+      $("rvdj-reply").textContent = `Added "${cleanDisplay(t.title)}" to Queue (#${manualQueue.length}).`;
+      showDjCard(3000);
     }
   } else if (a === "qdel") {
     removeFromManualQueueAt(Number(b.dataset.qpos));
@@ -2186,17 +2760,54 @@ $("list").onclick = async e => {
     $("editModal").classList.add("open");
   } else if (a === "del") {
     const t = tracks.find(x => x.id === id);
-    if (!t || !confirm(`Delete "${t.title}"?`)) return;
+    if (!t || !confirm(`Delete "${t.title}" from your library?`)) return;
     await delRec(id);
     const i = tracks.indexOf(t);
-    if (i === cur) { au.pause(); cur = -1; }
-    else if (i < cur) cur--;
+    if (i === cur) {
+      userPaused = true;
+      au.pause(); au.removeAttribute("src"); cur = -1;
+      $("dT").textContent = "No track playing";
+      $("dS").textContent = "Select a song from your library";
+      updateSyncedLyrics(true);
+    } else if (i < cur) cur--;
     tracks.splice(i, 1);
+    favs = favs.filter(x => x !== id);
     manualQueue = manualQueue.filter(qid => qid !== id);
     saveManualQueue();
+    delete lyricsMap[id];
+    jset("rishi_favs", favs);
+    jset("rishi_lyrics_v1", lyricsMap);
     dirs();
     render();
   }
+};
+
+$("cleanDupesBtn").onclick = async () => {
+  const seen = new Set();
+  const dupes = [];
+  tracks.forEach(t => {
+    const key = normSearch(t.title);
+    if (key && seen.has(key)) dupes.push(t);
+    else if (key) seen.add(key);
+  });
+  if (!dupes.length) {
+    alert("No duplicate song titles found in your library!");
+    return;
+  }
+  if (!confirm(`Found ${dupes.length} duplicate song(s). Delete the duplicates now?`)) return;
+  for (const d of dupes) {
+    await delRec(d.id);
+    const idx = tracks.indexOf(d);
+    if (idx >= 0) {
+      if (idx === cur) { userPaused = true; au.pause(); cur = -1; }
+      else if (idx < cur) cur--;
+      tracks.splice(idx, 1);
+    }
+  }
+  dirs();
+  render();
+  $("cnt").textContent = tracks.length;
+  alert(`Removed ${dupes.length} duplicate song(s).`);
 };
 
 $("cancelEdit").onclick = () => { $("editModal").classList.remove("open"); editingId = null; };
@@ -2204,13 +2815,19 @@ $("saveEdit").onclick = async () => {
   if (!editingId) return;
   const title = $("editTitle").value.trim();
   const director = $("editDirector").value.trim();
-  if (!title) return;
+  if (!title) return alert("Please enter a song title.");
   const t = tracks.find(x => x.id === editingId);
   const r = await getRec(editingId);
   if (!t || !r) return;
   t.title = title;
   t.director = director || "UNKNOWN DIRECTOR";
   await putRecs([{ ...r, title: t.title, director: t.director }]);
+  if (tracks[cur]?.id === editingId) {
+    $("dT").textContent = t.title;
+    $("dS").textContent = t.director;
+    delete lyricsMap[t.id];
+    fetchLyricsAutomatically(t, true);
+  }
   $("editModal").classList.remove("open");
   editingId = null;
   dirs();
@@ -2223,39 +2840,568 @@ $("files").onchange = async e => {
   if (!fs.length) return;
   const d = (prompt("Music director for these songs:", "UNKNOWN DIRECTOR") || "").trim() || "UNKNOWN DIRECTOR";
   $("imp").disabled = true;
-  const recs = fs.map(f => ({
-    id: "track_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9),
-    title: f.name.replace(/\.[^.]+$/, ""),
-    director: d,
-    blob: f
-  }));
-  recs.forEach(r => tracks.push({ id: r.id, title: r.title, director: r.director }));
-  await putRecs(recs);
+  let n = 0;
+  for (let i = 0; i < fs.length; i += 15) {
+    const recs = fs.slice(i, i + 15).map(f => ({
+      id: "track_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9),
+      title: f.name.replace(/\.[^.]+$/, ""),
+      director: d,
+      blob: f
+    }));
+    recs.forEach(r => tracks.push({ id: r.id, title: r.title, director: r.director }));
+    n += recs.length;
+    $("imp").textContent = `Saving ${n}/${fs.length}`;
+    await putRecs(recs);
+    await new Promise(r => setTimeout(r, 40));
+  }
   $("imp").disabled = false;
+  $("imp").textContent = "＋ Import";
   dirs();
   render();
 };
 
-/* 11. VOICE SEARCH COMMANDS */
+/* 11. WORKING DUAL-MODE VOICE DJ & MICROPHONE */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-$("mic").onclick = () => {
-  if (!SR) return alert("Speech recognition not supported in this browser.");
-  const r = new SR();
-  r.lang = "en-US";
-  r.onresult = e => {
-    $("q").value = e.results[0][0].transcript;
-    render();
-  };
-  r.start();
+let isListening = false;
+let onlineRec = null;
+
+let waitingForMood = false;
+let sessionGreeted = false;
+
+let cachedVoices = [];
+function loadVoices() {
+  if (!("speechSynthesis" in window)) return;
+  const v = window.speechSynthesis.getVoices();
+  if (v && v.length) cachedVoices = v;
+}
+loadVoices();
+if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = loadVoices;
+
+function pickLadiesOrGentsVoice(lang, gender) {
+  loadVoices();
+  if (!cachedVoices.length) return null;
+  const isTa = lang.toLowerCase().startsWith("ta");
+  const pool = cachedVoices.filter(v => isTa ? v.lang.toLowerCase().includes("ta") : v.lang.toLowerCase().startsWith("en"));
+  const list = pool.length ? pool : cachedVoices;
+  const femaleKeys = ["female", "woman", "zira", "samantha", "victoria", "heera", "kalpana", "shruti", "veena", "aria", "jenny", "sfg", "tpc"];
+  const maleKeys = ["male", "man", "david", "mark", "ravi", "hemant", "daniel", "alex", "rishi", "prabhat", "guy", "iol", "iom"];
+  const keys = gender === "male" ? maleKeys : femaleKeys;
+  const match = list.find(v => keys.some(k => v.name.toLowerCase().includes(k)));
+  if (match) return match;
+  if (list.length > 1) return gender === "male" ? list[list.length - 1] : list[0];
+  return list[0];
+}
+
+function speakDj(text, onDone) {
+  $("rvdj-reply").textContent = text;
+  showDjCard();
+  if (!("speechSynthesis" in window)) { if (onDone) onDone(); return; }
+  try { window.speechSynthesis.cancel(); } catch (_) {}
+
+  const utter = new SpeechSynthesisUtterance(text);
+  const isTamilText = /[\u0B80-\u0BFF]/.test(text);
+  const lang = isTamilText ? "ta-IN" : "en-IN";
+  utter.lang = lang;
+
+  const v = pickLadiesOrGentsVoice(lang, st.voiceGender);
+  if (v) { utter.voice = v; utter.lang = v.lang; }
+
+  utter.pitch = st.voiceGender === "male" ? 0.62 : 1.42;
+  utter.rate = st.voiceGender === "male" ? 0.95 : 1.04;
+  utter.volume = 1.0;
+
+  let finished = false;
+  const finish = () => { if (!finished) { finished = true; if (onDone) onDone(); } };
+  utter.onend = finish;
+  utter.onerror = finish;
+  setTimeout(finish, Math.max(2000, text.length * 95));
+  window.speechSynthesis.speak(utter);
+}
+
+let hideDjTimer = null;
+function showDjCard(ms = 0) {
+  $("rvdj-card").classList.add("open");
+  clearTimeout(hideDjTimer);
+  if (ms > 0) {
+    hideDjTimer = setTimeout(() => {
+      if (!isListening) $("rvdj-card").classList.remove("open");
+    }, ms);
+  }
+}
+
+function stopAllVoiceListeners() {
+  isListening = false;
+  $("rvdj-widget").classList.remove("listening");
+  $("mic").classList.remove("on");
+  if (onlineRec) {
+    const r = onlineRec;
+    onlineRec = null;
+    r.onstart = r.onresult = r.onerror = r.onend = null;
+    try { r.abort(); } catch (_) {}
+  }
+}
+
+const MOOD_KEYWORDS = {
+  romantic: ["love", "kadhal", "kaadhal", "kanave", "munbe", "vaseegara", "nenjukkul", "ennai", "anbe", "uyire", "heart", "mazhai", "rain", "poove", "thuli"],
+  energetic: ["kuthu", "vaathi", "arabic", "verithanam", "mass", "beat", "dance", "party", "workout", "gym", "beast", "vikram", "rowdy", "fire", "adchi", "bloody"],
+  chill: ["bgm", "theme", "night", "sleep", "relax", "calm", "flute", "piano", "instrumental", "soul", "peace", "breeze", "melody", "soft"],
+  sad: ["sad", "pain", "po", "piriyadha", "kanne", "amma", "alone", "miss", "broken", "tear", "sogam", "marakkavillai"],
+  happy: ["happy", "joy", "santhosham", "kondattam", "festive", "fun", "upbeat", "dance", "kuthu", "vaathi", "arabic"],
+  mass: ["mass", "action", "hero", "beast", "vikram", "rowdy", "fire", "verithanam", "adchi", "bloody"]
 };
 
-/* 12. SETTINGS BINDINGS */
+const MOOD_REGEX = [
+  { key: "happy",     rx: /(happy|joy|festive|upbeat|santhosham|மகிழ்ச்சி)/ },
+  { key: "mass",      rx: /(mass|action|hero|energy|peppy|மாஸ்|அடிதடி)/ },
+  { key: "romantic",  rx: /(romantic|love|rainy|rain|date|heart|kadhal|melody|காதல்|மெலடி)/ },
+  { key: "energetic", rx: /(energetic|workout|gym|party|dance|kuthu|fast|pump|குத்து)/ },
+  { key: "chill",     rx: /(chill|relax|sleep|night|study|calm|peace|bgm|instrumental|அமைதி|இரவு)/ },
+  { key: "sad",       rx: /(sad|emotional|alone|broken|miss|cry|சோகம்|வலி)/ }
+];
+
+function detectMoodKey(texts) {
+  for (const m of MOOD_REGEX) {
+    if (texts.some(t => m.rx.test(t))) return m.key;
+  }
+  return null;
+}
+
+function findSongsByMood(moodKey) {
+  const hints = MOOD_KEYWORDS[moodKey] || [];
+  const scored = [];
+  tracks.forEach((t, idx) => {
+    const hay = (cleanDisplay(t.title) + " " + cleanDisplay(t.director)).toLowerCase();
+    let score = 0;
+    hints.forEach(h => { if (hay.includes(h)) score += 30; });
+    if (favs.includes(t.id)) score += 10;
+    if (score > 0) scored.push({ idx, score });
+  });
+  if (!scored.length) {
+    return tracks.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, 5);
+  }
+  scored.sort((a, b) => b.score - a.score);
+  return scored.map(x => x.idx);
+}
+
+const normCmd = s => String(s || "")
+  .toLowerCase()
+  .replace(/[.,!?;:"“”।]+/g, " ")
+  .replace(/\s+/g, " ")
+  .trim();
+
+const WAKE_RE = /^(hey\s+rishi|ok\s+rishi|okay\s+rishi|rishi|ஹே\s+ரிஷி|ரிஷி)(\s+|$)/i;
+const stripWake = s => normCmd(s).replace(WAKE_RE, "").trim();
+
+const GENERIC_FILLER = /\b(please|can|could|you|will|would|play|put|on|start|some|any|a|an|one|the|song|songs|music|track|tracks|something|anything|me|for|paattu|paadal|podu|hey|ok|okay|rishi)\b|பாட்டு|பாடல்கள்|பாடல்|போடு|ஒரு|இசை|ரிஷி|ஹே/gi;
+
+function isGenericPlayRequest(text) {
+  const t = stripWake(text);
+  if (!t) return false;
+  if (!/(play|put on|start|song|music|paattu|paadal|podu|பாட்டு|பாடல்|போடு|இசை)/i.test(t)) return false;
+  return t.replace(GENERIC_FILLER, " ").replace(/\s+/g, "") === "";
+}
+
+function cleanVoiceQuery(raw) {
+  return stripWake(raw)
+    .replace(/\b(play|queue|build|create|give\s+me|some|songs?|music|tracks?|playlist|mix|by|from|of|the|my|please|podu|paattu|paadal)\b|பாட்டு|பாடல்கள்|பாடல்|போடு/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function isExactTitleRequest(alts) {
+  return alts.some(alt => {
+    const q = skeleton(cleanVoiceQuery(alt));
+    return q.length >= 3 && tracks.some(t => skeleton(t.title) === q);
+  });
+}
+
+function scoreSongsByVoice(rawQuery) {
+  const cleaned = cleanVoiceQuery(rawQuery);
+  if (!cleaned) return [];
+
+  const phonetic = tamilToEnglishPhonetic(cleaned);
+  const qSkel = skeleton(phonetic);
+  const words = phonetic.toLowerCase().replace(/[^a-z0-9]+/g, " ").split(" ").filter(w => w.length >= 2);
+
+  const scored = [];
+  tracks.forEach((t, idx) => {
+    const tSkel = skeleton(t.title);
+    const dSkel = skeleton(t.director);
+    const tLow = cleanDisplay(t.title).toLowerCase();
+    const dLow = cleanDisplay(t.director).toLowerCase();
+    let score = 0;
+
+    if (qSkel && tSkel === qSkel) score += 120;
+    else if (qSkel && tSkel.includes(qSkel) && qSkel.length >= 3) score += 85;
+    else if (tSkel && qSkel.includes(tSkel) && tSkel.length >= 3) score += 80;
+    if (qSkel && dSkel && (dSkel.includes(qSkel) || qSkel.includes(dSkel)) && qSkel.length >= 3) score += 90;
+
+    words.forEach(w => {
+      const ws = skeleton(w);
+      if (ws.length >= 3 && tSkel.includes(ws)) score += 25;
+      if (ws.length >= 3 && dSkel.includes(ws)) score += 30;
+      if (tLow.includes(w)) score += 20;
+      if (dLow.includes(w)) score += 25;
+    });
+
+    if (score >= 25) scored.push({ idx, score });
+  });
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored;
+}
+
+function bestVoiceMatches(alts) {
+  let best = [];
+  for (const alt of alts) {
+    const m = scoreSongsByVoice(alt);
+    if (m.length && (!best.length || m[0].score > best[0].score)) best = m;
+  }
+  return best;
+}
+
+function pickRandomIdx() {
+  const all = tracks.map((_, i) => i);
+  const fresh = all.filter(i => i !== cur);
+  const src = fresh.length ? fresh : all;
+  return src[Math.floor(Math.random() * src.length)];
+}
+
+function playMatches(matches) {
+  const first = matches[0].idx;
+  smartQueue = matches.slice(1, 8).map(x => x.idx);
+  const extraMsg = matches.length > 1 ? ` and queued ${Math.min(matches.length - 1, 7)} more` : "";
+  speakDj(`Playing ${cleanDisplay(tracks[first].title)}${extraMsg}.`, async () => {
+    if (await load(first)) await play();
+  });
+  showDjCard(5500);
+}
+
+function playMoodMix(moodKey) {
+  const moodTracks = findSongsByMood(moodKey).sort(() => Math.random() - 0.5);
+  smartQueue = moodTracks.slice(1, 6);
+  speakDj(`Created a ${moodKey} mix for you. Starting with ${cleanDisplay(tracks[moodTracks[0]].title)}.`, async () => {
+    if (await load(moodTracks[0])) await play();
+  });
+  showDjCard(5500);
+}
+
+function listenAgain() {
+  if (!isListening && !onlineRec) startHybridVoiceDj(false);
+}
+
+function getTimeBasedGreeting() {
+  const hour = new Date().getHours();
+  const ta = st.voiceLang === "ta-IN";
+  if (hour < 12) return ta ? "காலை வணக்கம்! இசை கேட்கலாமா?" : "Good morning! Ready for some music?";
+  if (hour < 17) return ta ? "மதிய வணக்கம்! என்ன பாடல் போடலாம்?" : "Good afternoon! What should we play?";
+  return ta ? "மாலை வணக்கம்! இசை கேட்கலாமா?" : "Good evening! Ready for some chill tracks?";
+}
+
+async function handleAdvancedOnlineCommand(alts) {
+  const isTa = st.voiceLang === "ta-IN";
+  const cleanAlts = alts.map(stripWake).filter(Boolean);
+  const cmd = cleanAlts[0] || "";
+
+  const moodTurn = waitingForMood;
+  waitingForMood = false;
+
+  const exactTitle = tracks.length ? isExactTitleRequest(cleanAlts) : false;
+
+  if (/(show\s+lyrics|open\s+lyrics|full\s+lyrics|lyrics\s+screen)/.test(cmd)) {
+    openLyricStudio();
+    speakDj("Opening full-screen lyrics studio.", () => play());
+    showDjCard(4000);
+    return;
+  }
+
+  if (/(what\s+song|which\s+song|current\s+song|now\s+playing|who\s+composed|about\s+this|details|என்ன\s+பாட்டு)/.test(cmd)) {
+    const t = tracks[cur];
+    if (!t) {
+      speakDj(isTa ? "இப்போது எந்தப் பாடலும் ஒலிக்கவில்லை." : "No track is currently playing.");
+    } else {
+      const pCount = plays[t.id] || 1;
+      const isFav = favs.includes(t.id) ? " It is in your favourites." : "";
+      speakDj(isTa
+        ? `இப்போது ${cleanDisplay(t.title)} ஒலிக்கிறது. இசையமைப்பாளர் ${cleanDisplay(t.director)}.`
+        : `You're listening to ${cleanDisplay(t.title)}, composed by ${cleanDisplay(t.director)}. You've played it ${pCount} time${pCount > 1 ? "s" : ""}.${isFav}`);
+    }
+    showDjCard(6000);
+    return;
+  }
+
+  if (/(add\s+to\s+fav|like\s+this\s+song|favourite\s+this|love\s+this\s+song)/.test(cmd)) {
+    const t = tracks[cur];
+    if (t && !favs.includes(t.id)) {
+      favs.push(t.id);
+      jset("rishi_favs", favs);
+      refresh();
+      speakDj(`Added ${cleanDisplay(t.title)} to your favourites.`);
+    } else if (t) {
+      speakDj(`${cleanDisplay(t.title)} is already in your favourites.`);
+    }
+    showDjCard(4500);
+    return;
+  }
+
+  if (!exactTitle) {
+    if (/(pause|stop\s+music|stop\s+song|நிறுத்து)/.test(cmd)) {
+      pause();
+      speakDj(isTa ? "இசை நிறுத்தப்பட்டது." : "Music paused.");
+      showDjCard(4000);
+      return;
+    }
+
+    const wantsResume =
+      /^(resume|continue|தொடர்)$/.test(cmd) ||
+      (/^play\s+music$/.test(cmd) && au.paused && au.currentSrc);
+    if (wantsResume) {
+      play();
+      speakDj(isTa ? "பாடல் தொடர்கிறது." : "Resuming playback.");
+      showDjCard(4000);
+      return;
+    }
+
+    if (/(next|skip|அடுத்த)/.test(cmd)) {
+      await go(1);
+      const t = tracks[cur];
+      speakDj(t ? `Up next: ${cleanDisplay(t.title)}` : "Skipping to next song.");
+      showDjCard(4000);
+      return;
+    }
+
+    if (/(previous|prev|back|முந்தைய)/.test(cmd)) {
+      prevTrack();
+      speakDj(isTa ? "முந்தைய பாடல்." : "Going back to the previous track.");
+      showDjCard(4000);
+      return;
+    }
+
+    if (/(shuffle|கலக்கு)/.test(cmd)) {
+      set({ shuffle: true });
+      sync();
+      if (tracks.length) {
+        const rnd = Math.floor(Math.random() * tracks.length);
+        if (await load(rnd)) await play();
+      }
+      speakDj(isTa ? "பிளேலிஸ்ட் ஷஃபிள் செய்யப்பட்டது." : "Shuffle mode enabled.");
+      showDjCard(4000);
+      return;
+    }
+
+    if (/(increase\s+volume|volume\s+up|louder|சத்தம்\s+அதிகரி)/.test(cmd)) {
+      const v = Math.min(100, +st.volume + 20);
+      set({ volume: v }); sync();
+      speakDj(`Volume set to ${v} percent.`);
+      showDjCard(4000);
+      return;
+    }
+
+    if (/(decrease\s+volume|volume\s+down|lower\s+volume|சத்தம்\s+குறை)/.test(cmd)) {
+      const v = Math.max(10, +st.volume - 20);
+      set({ volume: v }); sync();
+      speakDj(`Volume lowered to ${v} percent.`);
+      showDjCard(4000);
+      return;
+    }
+  }
+
+  if (!tracks.length) {
+    speakDj("Your library is empty. Please import some songs first.");
+    showDjCard(4500);
+    return;
+  }
+
+  if (moodTurn) {
+    if (exactTitle) {
+      const m = bestVoiceMatches(cleanAlts);
+      if (m.length) { playMatches(m); return; }
+    }
+    const moodKey = detectMoodKey(cleanAlts);
+    if (moodKey) {
+      playMoodMix(moodKey);
+      return;
+    }
+    const m = bestVoiceMatches(cleanAlts);
+    if (m.length && m[0].score >= 100) {
+      playMatches(m);
+      return;
+    }
+    const rnd = pickRandomIdx();
+    const title = cleanDisplay(tracks[rnd].title);
+    speakDj(isTa ? `உங்களுக்காக ஒரு பாடல்: ${title}` : `Playing a random song: ${title}`, async () => {
+      if (await load(rnd)) await play();
+    });
+    showDjCard(5000);
+    return;
+  }
+
+  if (cleanAlts.some(isGenericPlayRequest)) {
+    waitingForMood = true;
+    speakDj(isTa ? "என்ன மனநிலை?" : "What mood?", () => setTimeout(listenAgain, 500));
+    showDjCard(6000);
+    return;
+  }
+
+  if (/(favou?rite|liked|பிடித்த)/.test(cmd)) {
+    const favIdx = tracks.map((t, i) => i).filter(i => favs.includes(tracks[i].id));
+    if (!favIdx.length) {
+      speakDj("You don't have any favourite songs yet.");
+      showDjCard(4500);
+      return;
+    }
+    const shuffled = [...favIdx].sort(() => Math.random() - 0.5);
+    smartQueue = shuffled.slice(1, 6);
+    speakDj(`Queued ${shuffled.length} favourite songs, starting with ${cleanDisplay(tracks[shuffled[0]].title)}.`, async () => {
+      if (await load(shuffled[0])) await play();
+    });
+    showDjCard(5500);
+    return;
+  }
+
+  if (exactTitle) {
+    const m = bestVoiceMatches(cleanAlts);
+    if (m.length) { playMatches(m); return; }
+  }
+
+  const moodKey = detectMoodKey(cleanAlts);
+  if (moodKey) {
+    playMoodMix(moodKey);
+    return;
+  }
+
+  const matches = bestVoiceMatches(cleanAlts);
+  if (matches.length) {
+    playMatches(matches);
+    return;
+  }
+
+  const rnd = pickRandomIdx();
+  speakDj(`I couldn't find ${tamilToEnglishPhonetic(alts[0] || "")}, so I'm playing ${cleanDisplay(tracks[rnd].title)} instead.`, async () => {
+    if (await load(rnd)) await play();
+  });
+  showDjCard(5500);
+}
+
+function startHybridVoiceDj(targetSearchBar = false) {
+  if (isListening) {
+    stopAllVoiceListeners();
+    return;
+  }
+
+  updateNetworkModeBadge();
+
+  if (!targetSearchBar && !sessionGreeted && navigator.onLine && SR) {
+    sessionGreeted = true;
+    speakDj(getTimeBasedGreeting(), () => setTimeout(listenAgain, 500));
+    showDjCard(4000);
+    return;
+  }
+
+  const wasPlaying = !au.paused;
+  if (wasPlaying) {
+    userPaused = true;
+    au.pause();
+  }
+  try { window.speechSynthesis.cancel(); } catch (_) {}
+
+  if (!navigator.onLine || !SR) {
+    alert("Voice recognition requires internet access or Google Chrome.");
+    if (wasPlaying) play();
+    return;
+  }
+
+  onlineRec = new SR();
+  onlineRec.lang = st.voiceLang === "ta-IN" ? "ta-IN" : "en-US";
+  onlineRec.continuous = false;
+  onlineRec.interimResults = false;
+  onlineRec.maxAlternatives = 5;
+
+  onlineRec.onstart = () => {
+    isListening = true;
+    $("rvdj-widget").classList.add("listening");
+    $("mic").classList.add("on");
+    if (!targetSearchBar) {
+      $("rvdj-heard").textContent = st.voiceLang === "ta-IN" ? "🎧 கேட்கிறேன்..." : "🎧 Listening...";
+      $("rvdj-reply").textContent = waitingForMood
+        ? "What mood? (happy, sad, romantic, chill, mass...)"
+        : "Say a song, music director, mood, or 'show lyrics'";
+      showDjCard();
+    } else {
+      $("q").placeholder = "Listening...";
+    }
+  };
+
+  onlineRec.onresult = e => {
+    const finalAlts = [];
+    for (let j = 0; j < e.results[0].length; j++) {
+      finalAlts.push(e.results[0][j].transcript.trim());
+    }
+    stopAllVoiceListeners();
+    $("q").placeholder = "Search songs or directors...";
+
+    if (targetSearchBar) {
+      $("q").value = tamilToEnglishPhonetic(finalAlts[0] || "");
+      render();
+      if (wasPlaying) play();
+    } else {
+      $("rvdj-heard").textContent = `You said: "${finalAlts[0]}"`;
+      handleAdvancedOnlineCommand(finalAlts);
+    }
+  };
+
+  onlineRec.onerror = err => {
+    if (err && err.error === "aborted") return;
+    stopAllVoiceListeners();
+    waitingForMood = false;
+    $("q").placeholder = "Search songs or directors...";
+    $("rvdj-reply").textContent = err.error === "not-allowed"
+      ? "Allow microphone access in Chrome."
+      : "Didn't catch that. Tap mic again.";
+    showDjCard(4500);
+    if (wasPlaying) play();
+  };
+
+  onlineRec.onend = () => {
+    isListening = false;
+    $("rvdj-widget").classList.remove("listening");
+    $("mic").classList.remove("on");
+    $("q").placeholder = "Search songs or directors...";
+    onlineRec = null;
+  };
+
+  try {
+    onlineRec.start();
+  } catch (_) {
+    stopAllVoiceListeners();
+    if (wasPlaying) play();
+  }
+}
+
+$("rvdj-fab").onclick = () => startHybridVoiceDj(false);
+$("mic").onclick = () => startHybridVoiceDj(true);
+$("startHybridVoiceBtn").onclick = () => { $("sm").classList.remove("open"); startHybridVoiceDj(false); };
+$("testVoiceBtn").onclick = () => {
+  speakDj(st.voiceLang === "ta-IN"
+    ? "வணக்கம்! நான் உங்கள் ரிஷி மியூசிக் குரல் உதவியாளர்."
+    : "Hello! I am Rishi, playing original studio audio.");
+};
+
+$("rvdj-lang-toggle").onclick = () => {
+  const nextLang = st.voiceLang === "ta-IN" ? "en-US" : "ta-IN";
+  set({ voiceLang: nextLang });
+  sync();
+  speakDj(nextLang === "ta-IN" ? "தமிழ் குரல் தேர்வு செய்யப்பட்டது." : "English voice selected.");
+  showDjCard(3500);
+};
+
+/* 12. SETTINGS BINDINGS, STATS & BACKUP RESTORE */
 const bind = (id, key, conv = x => x, evt = "change") => {
-  const el = $(id);
-  if (!el) return;
-  el.addEventListener(evt, () => {
+  $(id).addEventListener(evt, () => {
+    const el = $(id);
     set({ [key]: conv(el.type === "checkbox" ? el.checked : el.value) });
     if (["sort", "view"].includes(key)) render();
+    if (key === "autoLyrics" && st.autoLyrics && tracks[cur]) fetchLyricsAutomatically(tracks[cur]);
     sync();
   });
 };
@@ -2264,15 +3410,19 @@ function sync() {
   for (const [id, k] of [
     ["theme", "theme"], ["shakeSkip", "shakeSkip"], ["autoResume", "autoResume"],
     ["showLyrics", "showLyrics"], ["autoLyricsToggle", "autoLyrics"],
-    ["autoplay", "autoplay"], ["vol", "volume"], ["spd", "speed"],
-    ["remember", "remember"], ["shuffle", "shuffle"], ["repeat", "repeat"],
-    ["sort", "sort"], ["view", "view"], ["compact", "compact"], ["art", "art"]
+    ["djGenderSelect", "voiceGender"], ["djLangSelect", "voiceLang"],
+    ["autoplay", "autoplay"],
+    ["gapless", "gapless"], ["cf", "crossfade"], ["vol", "volume"],
+    ["spd", "speed"], ["remember", "remember"], ["shuffle", "shuffle"],
+    ["repeat", "repeat"], ["sort", "sort"], ["view", "view"],
+    ["compact", "compact"], ["art", "art"]
   ]) {
     const el = $(id);
     if (!el) continue;
     if (el.type === "checkbox") el.checked = !!st[k];
-    else el.value = String(st[k] ?? "");
+    else el.value = String(st[k]);
   }
+  $("cfv").textContent = st.crossfade + "s";
   $("vv").textContent = st.volume + "%";
 }
 
@@ -2281,7 +3431,11 @@ bind("shakeSkip", "shakeSkip");
 bind("autoResume", "autoResume");
 bind("showLyrics", "showLyrics");
 bind("autoLyricsToggle", "autoLyrics");
+bind("djGenderSelect", "voiceGender");
+bind("djLangSelect", "voiceLang");
 bind("autoplay", "autoplay");
+bind("gapless", "gapless");
+bind("cf", "crossfade", Number, "input");
 bind("vol", "volume", Number, "input");
 bind("spd", "speed", Number);
 bind("remember", "remember");
@@ -2292,22 +3446,186 @@ bind("view", "view");
 bind("compact", "compact");
 bind("art", "art");
 
+function refreshStatsCard() {
+  const total = Object.values(plays).reduce((a, b) => a + b, 0);
+  $("statTotalPlays").textContent = total;
+
+  let topSongTitle = "—";
+  let topSongPlays = 0;
+  const dirCounts = {};
+
+  tracks.forEach(t => {
+    const c = plays[t.id] || 0;
+    if (c > topSongPlays) {
+      topSongPlays = c;
+      topSongTitle = cleanDisplay(t.title);
+    }
+    if (c > 0 && t.director && t.director !== "UNKNOWN DIRECTOR") {
+      dirCounts[t.director] = (dirCounts[t.director] || 0) + c;
+    }
+  });
+
+  let topDir = "—";
+  let maxDirPlays = 0;
+  for (const [d, c] of Object.entries(dirCounts)) {
+    if (c > maxDirPlays) { maxDirPlays = c; topDir = d; }
+  }
+
+  $("statTopDir").textContent = topDir;
+  $("statTopSong").textContent = topSongTitle;
+}
+
+let pend = st.accent;
+function preview(h) {
+  if (!/^#[0-9a-f]{6}$/i.test(h)) return;
+  pend = h.toLowerCase();
+  $("cp").value = pend;
+  $("hx").value = pend.toUpperCase();
+  const [r, g, b] = rgbOf(pend);
+  $("r").value = r; $("g").value = g; $("b").value = b;
+  $("pv").style.setProperty("--pc", pend);
+}
+$("cp").oninput = () => preview($("cp").value);
+$("hx").onchange = () => {
+  const v = $("hx").value.trim();
+  if (/^#[0-9a-f]{6}$/i.test(v)) preview(v);
+  else $("hx").value = pend.toUpperCase();
+};
+["r", "g", "b"].forEach(k => {
+  $(k).oninput = () => preview(toHex($("r").value, $("g").value, $("b").value));
+});
+$("apply").onclick = () => set({ accent: pend });
+$("resetA").onclick = () => {
+  set({ theme: DEF.theme, accent: DEF.accent, compact: false, art: true });
+  sync(); preview(DEF.accent);
+};
+
 $("settingsBtn").onclick = () => {
   sync();
+  preview(st.accent);
+  updateSyncedLyrics(true);
+  refreshStatsCard();
   $("cnt").textContent = tracks.length;
+  $("stor").textContent = "Calculating...";
+  if (navigator.storage?.estimate) {
+    navigator.storage.estimate().then(i => {
+      const m = (i.usage || 0) / 1048576;
+      $("stor").textContent = m > 1024 ? (m / 1024).toFixed(2) + " GB" : m.toFixed(1) + " MB";
+    }).catch(() => { $("stor").textContent = "Unavailable"; });
+  } else $("stor").textContent = "Unavailable";
   $("sm").classList.add("open");
 };
-$("sx").onclick = $("done").onclick = () => $("sm").classList.remove("open");
 
-/* 13. INIT */
+const close = () => $("sm").classList.remove("open");
+$("sx").onclick = $("done").onclick = close;
+$("sm").onclick = e => { if (e.target === $("sm")) close(); };
+
+$("exp").onclick = () => {
+  const data = { app: "Rishi Music", exported: new Date().toISOString(), settings: st, favourites: favs, playCounts: plays, recent, playedToday: dailyData(), lyrics: lyricsMap, lyricOffsets, tracks };
+  const a = document.createElement("a");
+  const u = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  a.href = u; a.download = "rishi-music-backup.json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 1000);
+};
+
+const backupFileInput = document.createElement("input");
+backupFileInput.type = "file";
+backupFileInput.accept = ".json,application/json";
+backupFileInput.hidden = true;
+document.body.appendChild(backupFileInput);
+
+$("impBackupBtn").onclick = () => { backupFileInput.value = ""; backupFileInput.click(); };
+backupFileInput.onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    if (parsed.settings) set(parsed.settings);
+    if (Array.isArray(parsed.favourites)) { favs = parsed.favourites; jset("rishi_favs", favs); }
+    if (parsed.playCounts) { plays = parsed.playCounts; jset("rishi_plays", plays); }
+    if (Array.isArray(parsed.recent)) { recent = parsed.recent; jset("rishi_recent", recent); }
+    if (parsed.lyrics) { lyricsMap = { ...lyricsMap, ...parsed.lyrics }; jset("rishi_lyrics_v1", lyricsMap); }
+    if (parsed.lyricOffsets) { lyricOffsets = { ...lyricOffsets, ...parsed.lyricOffsets }; jset("rishi_lyric_offsets_v1", lyricOffsets); }
+    sync();
+    preview(st.accent);
+    refreshStatsCard();
+    updateSyncedLyrics(true);
+    render();
+    alert("Backup restored! Your settings, favourites, play counts, and saved lyrics have been loaded.");
+  } catch (_) {
+    alert("Invalid backup file. Please select a valid rishi-music-backup.json file.");
+  }
+};
+
+/* 13. PWA INSTALL */
+let dp = null;
+const installBtn = $("installBtn");
+const isInstalled = () =>
+  matchMedia("(display-mode: standalone)").matches ||
+  navigator.standalone === true ||
+  LS.getItem("rishi_pwa_installed") === "true";
+
+if (isInstalled()) installBtn.style.display = "none";
+addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  if (isInstalled()) { installBtn.style.display = "none"; return; }
+  dp = e; installBtn.style.display = "";
+});
+installBtn.onclick = async () => {
+  if (dp) {
+    dp.prompt();
+    const res = await dp.userChoice;
+    if (res.outcome === "accepted") { LS.setItem("rishi_pwa_installed", "true"); installBtn.style.display = "none"; }
+    dp = null;
+    return;
+  }
+  alert("Open in Google Chrome menu (⋮) -> 'Install app' or 'Add to Home screen'.");
+};
+addEventListener("appinstalled", () => { LS.setItem("rishi_pwa_installed", "true"); installBtn.style.display = "none"; });
+
+/* BACKGROUND KEEP-ALIVE */
+function resumeIfSystemPaused() {
+  if (!st.autoResume || userPaused || cur < 0 || au.ended || busy) return;
+  if (au.paused) scheduleResume();
+  syncMediaPosition();
+}
+
+document.addEventListener("visibilitychange", () => {
+  resumeIfSystemPaused();
+  if (document.visibilityState === "visible" && !userPaused && !au.paused) requestWakeLock();
+});
+window.addEventListener("pageshow", resumeIfSystemPaused);
+window.addEventListener("focus", resumeIfSystemPaused);
+window.addEventListener("online", resumeIfSystemPaused);
+
+setInterval(() => {
+  if (document.visibilityState === "visible") resumeIfSystemPaused();
+  else if (!au.paused) syncMediaPosition();
+}, 2000);
+
+/* 14. INIT */
 apply();
 sync();
+registerMediaHandlers();
 
 initDB().then(async () => {
   tracks = await allMeta();
   saveManualQueue();
   dirs();
   render();
+  const p = jget("rishi_pos", null);
+  if (st.remember && p) {
+    const i = tracks.findIndex(t => t.id === p.id);
+    if (i >= 0 && await load(i)) {
+      au.addEventListener("loadedmetadata", () => {
+        au.currentTime = p.t || 0;
+        updateSyncedLyrics(true);
+      }, { once: true });
+    }
+  }
+}).catch(e => {
+  console.error(e);
+  alert("Unable to open your music library. Please don't clear browser storage.");
 });
 </script>
 
